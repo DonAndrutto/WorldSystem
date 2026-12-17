@@ -25,7 +25,7 @@
    current shelf or the runtime one, so old versions do not accumulate. */
 
 /* ── written by scripts/build-sw.cjs — do not edit below ─────────────── */
-const VERSION = '0683727f8ae783ab';
+const VERSION = 'ef7bb7e0bcef7afe';
 const SHELL = [
   "app-chrome.css",
   "app-chrome.js",
@@ -141,6 +141,8 @@ const SHELL = [
   "presentation-locales.js",
   "presentation-tours.css",
   "presentation-tours.js",
+  "reader.css",
+  "reader.js",
   "realm-atmospheres.js",
   "rebirth-board.js",
   "rebirth-game.js",
@@ -170,6 +172,7 @@ const SHELL = [
   "wheel-relief.js",
   "wheel-view.js",
   "white-beryl-rules.js",
+  "world-catalogue.js",
   "world-ending.js",
   "world-experience.css",
   "world-surfaces.js"

@@ -2,10 +2,8 @@
 // Catalogue parity with the project audit: every figure it tabulates in
 // docs/WHITE-BERYL-LUNAR-MANSIONS.md is read out of that document here and
 // compared with lunar-mansions.js, so the two cannot drift apart unnoticed.
-// Passing these checks does not verify missing primary openings or visual form.
-// The four lost openings remain secondary-table placeholders until owner-supplied
-// page images or faithful transcriptions are attached or linked in a promotion PR.
-// Then the things the brief singles out, and the illustrative ring.
+// Check the four restored passages directly against the chapter 33 extract.
+// tests/white-beryl-extract.mjs independently verifies that extract against the DOCX.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -85,24 +83,35 @@ assert.equal(nam.form.en, 'Boat'); assert.equal(nam.stars.readable, 32);
 assert.equal(MANSION_BY_ID.get('lm_tha_skar').aliases[0].wylie, 'dbyu gu');
 ok('gro bzhin before byi bzhin, mon dre spelled as the source spells it, elephant and ox head kept apart, a boat of 32 stars');
 
-const secondary = MANSIONS.filter((x) => x.provenance === 'secondary').map((x) => x.wylie);
-assert.deepEqual(secondary, ['snar ma', 'skag', 'nag pa', 'khrums smad']);
+const passages = JSON.parse(fs.readFileSync(path.join(repo, 'docs/WHITE-BERYL-CH33-EXTRACT.json'), 'utf8'));
+const readings = JSON.parse(fs.readFileSync(path.join(repo, 'data/nakshatra_interpretation.json'), 'utf8'));
+const recovered = MANSIONS.filter(m => m.form.opening);
+assert.deepEqual(recovered.map(m => [m.id, m.source.block, m.stars.readable]), [
+  ['lm_snar_ma', 124, 5], ['lm_skag', 134, 6], ['lm_nag_pa', 144, 1], ['lm_khrums_smad', 170, 2]
+]);
+for (const m of recovered) {
+  const passage = passages.find(p => p.block === m.source.block).text;
+  assert.equal(m.form.opening, passage.split('།')[0] + '།', m.id + ': exact first line');
+  assert.ok(m.form.opening.includes(m.form.source) && audit.includes(m.form.opening));
+  assert.ok(m.form.translation && L.evidenceLine(m).includes('block ' + m.source.block));
+  assert.equal(readings[m.id].source_tibetan, passage);
+  assert.equal(readings[m.id].symbol, m.form.en);
+  const svg = fs.readFileSync(path.join(repo, 'assets/mansions/src', m.id + '.svg'), 'utf8');
+  assert.doesNotMatch(svg, /stroke-dasharray|secondary/);
+  assert.equal((svg.match(/r="5\.2"/g) || []).length, m.stars.readable, m.id + ': gold star dots');
+}
 for (const x of MANSIONS) {
-  assert.ok(['primary', 'secondary'].includes(x.provenance));
+  assert.equal(x.provenance, 'primary');
+  assert.ok(x.form.source);
   assert.equal(x.form.provenance, x.provenance, x.id + ': the form carries the entry’s provenance');
-  if (x.provenance === 'secondary') {
-    assert.equal(x.form.source, '', x.id + ': no source phrase is claimed for a lost opening');
-    assert.equal(x.stars.readable, null, x.id + ': no readable count is claimed for a lost opening');
-    assert.ok(x.form.note, x.id + ' says why it is secondary');
-  }
   if (x.stars.readable !== null) assert.equal(x.stars.secondary, null, x.id + ': a legible count needs no secondary one');
 }
 // the secondary counts the audit supplies, and only those
 const sec = Object.fromEntries(MANSIONS.filter((x) => x.stars.secondary !== null).map((x) => [x.wylie, x.stars.secondary]));
-assert.deepEqual(sec, { 'snar ma': 5, skag: 6, gre: 2, 'nag pa': 1, 'mon gru': 2, 'khrums smad': 2 });
+assert.deepEqual(sec, { gre: 2, 'mon gru': 2 });
 assert.equal(MANSION_BY_ID.get('lm_rgyal').stars.readable, 3, 'rgyal: three stars, as the owner corrected the line');
 assert.equal(MANSION_BY_ID.get('lm_sa_ga').form.source, 'ར་མགོའི་དབྱིབས', 'sa ga: ra mgo, not the OCR’s ri mgo');
-ok('four lost-opening placeholders remain secondary pending primary page evidence; secondary counts held apart from readable ones');
+ok('four openings, translations and star counts agree with the Tibetan transcription and glyph sources');
 
 for (const x of MANSIONS) {
   assert.ok(L.ELEMENTS_FOUR.includes(x.fourElement) && L.ELEMENTS_FIVE.includes(x.fiveElement), x.id + ' elements');
@@ -117,7 +126,10 @@ const byi = MANSION_BY_ID.get('lm_byi_bzhin');
 assert.deepEqual([byi.fourElement, byi.fiveElement, byi.ruler, byi.deity.wylie], ['earth', 'earth', 'moon', 'tshangs pa']);
 assert.deepEqual([MANSION_BY_ID.get('lm_me_bzhi').fourElement, MANSION_BY_ID.get('lm_me_bzhi').fiveElement], ['wind', 'fire']);
 assert.deepEqual([MANSION_BY_ID.get('lm_mon_gru').fourElement, MANSION_BY_ID.get('lm_mon_gru').fiveElement], ['earth', 'water']);
-assert.equal(MANSIONS.filter((x) => x.deity === null).map((x) => x.wylie).join(), 'snar ma,khrums smad');
+assert.equal(MANSIONS.filter((x) => x.deity === null).map((x) => x.wylie).join(), 'snar ma');
+for (const id of ['lm_nag_pa', 'lm_khrums_smad']) {
+  assert.ok(readings[id].source_tibetan.includes('ལྷ་ནི་' + MANSION_BY_ID.get(id).deity.tibetan));
+}
 ok('four and five elements, ruler and deity separate: mchu ruled by Mars with Saturn as deity; byi bzhin ox head, Brahmā, earth twice, the Moon');
 
 for (const x of MANSIONS) assert.ok(/[ༀ-࿿]/.test(x.tibetan) && x.tibetan.endsWith('་'), x.id + ' Tibetan script');

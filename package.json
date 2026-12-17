@@ -7,6 +7,7 @@
     "test": "node scripts/test.cjs",
     "test:offline": "node tests/offline.mjs",
     "test:upgrade": "node tests/browser-offline-upgrade.mjs",
+    "test:browser": "node scripts/test-browser.mjs",
     "build:offline": "node scripts/build-sw.cjs"
   },
   "devDependencies": {

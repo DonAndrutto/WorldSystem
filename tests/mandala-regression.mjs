@@ -64,14 +64,18 @@ assert.equal(rbIcons.cellBackground(rbIcons.SQUARE_ART.get(104)).position, '100%
 assert.equal(rbIcons.cellBackground(rbIcons.SQUARE_ART.get(5)).position,
   '0% ' + (1 / 6 * 100) + '%', 'the second row of seven is a sixth of the way down');
 const html = fs.readFileSync(repo + '/index.html', 'utf8');
-const source = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;\n/gm, '');
+const moduleSource = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;\n/gm, '');
+// Inject the probe into the same scope as the 3D runtime.
+const source = moduleSource.replace('if (ready?.THREE) startWorld(', 'if (ready?.THREE) return startWorld(').trimEnd().slice(0, -1);
 const dom = new JSDOM(html, {url:'https://example.org/WorldSystem/', runScripts:'outside-only', pretendToBeVisual:true});
 const {window} = dom, document = window.document;
 // The lunar pages build their DOM when imported (lunar-panels.js runs ahead of
 // the page's own script and needs no WebGL), so they are imported against this
 // document, and their exports handed to the page as its import lines would.
-Object.assign(globalThis, {document, localStorage: window.localStorage, Event: window.Event, CustomEvent: window.CustomEvent,
+Object.assign(globalThis, {window, document, localStorage: window.localStorage, Event: window.Event, CustomEvent: window.CustomEvent,
   matchMedia: q => window.matchMedia ? window.matchMedia(q) : {matches:false}});
+Object.assign(window, await import(pathToFileURL(repo + '/world-catalogue.js')),
+  await import(pathToFileURL(repo + '/reader.js')));
 const lunarMansions = await import(pathToFileURL(repo + '/lunar-mansions.js'));
 const mansionLayerModule = await import(pathToFileURL(repo + '/mansion-layer.js'));
 const mansionUiModule = await import(pathToFileURL(repo + '/mansion-ui.js'));
@@ -182,7 +186,7 @@ const app = await window.eval(`(async()=>{${source}\nreturn {
  gameFocus:()=>gameFocus, reframeGame, rbOverviewBounds, SAMSARA_TOP, wheelView:()=>wheelView,
  cosmos:()=>cosmos, skyMat, guidedMode:()=>guidedMode, zoomBtn,
  state:()=>({mandala,mode,touring,tourIndex,pStep,playing,current,motion,motionPace,rbSelected,rbView3D,showHeapNumbers,lumSpin})
-};})()`);
+};}})()`);
 advance(1200);
 // the 28 Lunar Mansions start hidden and cost nothing until asked for
 assert.equal(document.querySelector('.lm-row [data-lm=layer]').getAttribute('aria-pressed'), 'false', 'the mansion layer starts off');
@@ -259,6 +263,25 @@ assert.equal(app.state().showHeapNumbers, true);
 assert.equal(app.state().playing, true, 'Showing numbers does not pause recitation');
 advance(3000);
 assert.ok(app.state().pStep > recitingStep, 'Recitation continues after both toggles');
+const seventh = app.STEPS.findIndex(step => step.n === 7);
+app.applyStep(seventh);
+const seventhVerse = q('.off-now .tib').textContent;
+Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+document.dispatchEvent(new window.Event('visibilitychange'));
+advance(12000);
+assert.equal(app.state().playing, false);
+assert.equal(app.state().pStep, seventh, 'no hidden progression through a shared verse');
+assert.equal(q('.off-now .tib').textContent, seventhVerse);
+delete document.hidden;
+document.dispatchEvent(new window.Event('visibilitychange'));
+advance(3000);
+assert.equal(app.state().pStep, seventh, 'returning never starts the clock');
+app.playToggle(); advance(1260);
+assert.equal(app.state().pStep, seventh + 1);
+assert.equal(q('.off-now .tib').textContent, seventhVerse);
+window.dispatchEvent(new window.Event('pagehide'));
+advance(3000);
+assert.equal(app.state().pStep, seventh + 1, 'pagehide cancels playback too');
 app.resetPlay();
 app.OFFERING_MODELS.forEach(model => model.traverse(m => {
   if (m.isMesh) assert.equal(m.material.opacity,0,'No solid placeholder before loading');
@@ -520,6 +543,9 @@ assert.equal(q('[data-act="home"]').disabled,false,'Game mode is something to co
 // rising from the bottom, so 104 is the first cell and 1 the last.
 const cells = [...boardEl.querySelectorAll('.bv-sq')];
 assert.equal(cells.length,104,'One cell per square');
+const boardRows = boardEl.querySelectorAll('[role=grid] > [role=row]');
+assert.equal(boardRows.length, 13);
+for (const row of boardRows) assert.equal(row.querySelectorAll(':scope > [role=gridcell]').length, 8);
 assert.deepEqual(cells.slice(0,8).map(c=>+c.dataset.square),[104,103,102,101,100,99,98,97]);
 assert.deepEqual(cells.slice(-8).map(c=>+c.dataset.square),[8,7,6,5,4,3,2,1]);
 for (const sq of rbBoard.SQUARES) {
@@ -885,6 +911,28 @@ assert.equal(app.rbGame().players[0].pos,rbBoard.START);
 assert.equal(cellOf(rbBoard.START).getAttribute('aria-selected'),'true','The start square is lit');
 assert.equal(cellOf(rbBoard.START).querySelector('.bv-tok')!==null,true,'and carries the token');
 
+// Only one destination is in Tab order. The arrows follow the printed board,
+// never wrapping to the next row or committing a move.
+const boardTabStops = () => cells.filter(cell => cell.tabIndex === 0);
+assert.deepEqual(boardTabStops(), [cellOf(rbBoard.START)]);
+cellOf(rbBoard.START).focus();
+for (const [key, n, ctrlKey = false] of [
+  ['ArrowLeft',24], ['ArrowRight',23], ['ArrowUp',31], ['ArrowDown',23],
+  ['End',17], ['ArrowRight',17], ['Home',24],
+  ['Home',104,true], ['ArrowUp',104], ['ArrowLeft',104],
+  ['End',1,true], ['ArrowRight',1], ['ArrowDown',1]
+]) {
+  const event = new window.KeyboardEvent('keydown', {key, ctrlKey, bubbles:true, cancelable:true});
+  document.activeElement.dispatchEvent(event);
+  assert.ok(event.defaultPrevented, key+' is handled by the board');
+  assert.equal(document.activeElement, cellOf(n), key+' reaches '+n);
+  assert.deepEqual(boardTabStops(), [cellOf(n)]);
+}
+assert.equal(cellOf(rbBoard.START).getAttribute('aria-selected'),'true');
+assert.equal(app.rbGame().players[0].pos,rbBoard.START);
+assert.ok(q('.sheet').hidden);
+q('[data-game="throw"]').focus();
+
 // The die keeps its answer until it stops, and says where you landed after.
 face = 1;
 q('[data-game="throw"]').click();
@@ -924,6 +972,7 @@ app.close(); advance(300);
 assert.equal(cellOf(27).querySelector('.bv-tok')!==null,true,'the token moved with it');
 assert.equal(cellOf(rbBoard.START).querySelector('.bv-tok'),null,'and left the square behind');
 assert.equal(cellOf(27).getAttribute('aria-selected'),'true','the arrival is the selection');
+assert.deepEqual(boardTabStops(), [cellOf(27)], 'Tab returns to the new destination after a throw');
 
 // The karmic trail is the one thing a position cannot say.
 const chips = () => [...boardEl.querySelectorAll('.bv-chip')];
@@ -1597,7 +1646,14 @@ assert.deepEqual(routes.mansions.map(stop => stop.id), lunarMansions.MANSIONS.ma
 const lmButtons = [...document.querySelectorAll('.lm-panel .lm-list .lm-open')];
 assert.equal(lmButtons.length, 28, 'the mansion index lists all 28');
 assert.ok(lmButtons.every(b => b.tagName === 'BUTTON' && b.type === 'button'), 'each selected with a native button');
-assert.equal(document.querySelectorAll('.lm-panel .lm-prov').length, 4, 'four entries say, in words, that their form is secondary');
+assert.equal(document.querySelectorAll('.lm-panel .lm-form .lm-opening[lang=bo]').length, 4);
+for (const m of lunarMansions.MANSIONS.filter(m => m.form.opening)) {
+  const row = q('.lm-item[data-id="' + m.id + '"]');
+  assert.equal(row.querySelector('.lm-form .lm-opening').textContent, m.form.opening);
+  assert.ok(row.querySelector('.lm-form').textContent.includes(m.form.translation));
+  assert.equal(row.querySelector('.lm-sources').open, false, 'source details start folded');
+  assert.ok(app.E[m.id].b[0].includes(m.form.opening), 'the sheet and tour also show the whole opening');
+}
 // the tours above include the mansions' own, which shows the layer while it
 // runs and then gives the reader's setting back, without remembering its own
 assert.equal(document.querySelector('.lm-row [data-lm=layer]').getAttribute('aria-pressed'), 'false', 'the layer is off again after the tour');

@@ -983,8 +983,8 @@ export const INTERPRETATIONS = {
     "sanskrit": "Citrā",
     "element": "wind",
     "nag_rtsis_element": "fire",
-    "deity": "Sun (nyi ma; Ch. 33 edition, cut off in OCR)",
-    "symbol": "Lotus seed-head (fruit)",
+    "deity": "Sun (nyi ma)",
+    "symbol": "Heart of a lotus",
     "electional": {
       "favorable": [
         "Ordination and listening to Dharma",
@@ -1975,7 +1975,7 @@ export const INTERPRETATIONS = {
     "sanskrit": "Uttarabhādrapadā",
     "element": "water",
     "nag_rtsis_element": "water",
-    "deity": "Serpent planet (sbrul gza’; Ch. 33 edition, opening lost in OCR)",
+    "deity": "Serpent planet (sbrul gza’)",
     "symbol": "Ear",
     "electional": {
       "favorable": [

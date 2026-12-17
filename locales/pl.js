@@ -916,6 +916,7 @@ const T={
   "Full story": "Cała historia",
   "The board of rebirth": "Plansza odrodzenia",
   "The hundred and four squares": "Sto cztery pola",
+  "Use the arrow keys to explore the board. Enter or Space opens a square. Escape closes its description.": "Poruszaj się po planszy strzałkami. Enter lub spacja otwiera opis pola. Escape zamyka opis.",
   "Close": "Zamknij",
   "Play again": "Zagraj ponownie",
   "Continue": "Dalej",
@@ -1926,15 +1927,12 @@ Object.assign(T, {
    who holds it, and what lies outside it. Written in wheel-notes.js and
    drawn into the index and the entry sheet the way every other entry is.
 
-   Two English strings already in the table above are reused here for a
-   different sense than they were written for — "Holds" (what an ocean
-   contains, here also what a sage carries) and "Held by" (who inhabits a
-   terrace, here also who grips the wheel) — and four bare colour words
-   ("white", "green", "blue", "red") keep the feminine form a continent's
-   name gave them, though the six sages' bodies want the masculine. The
-   table matches on the string alone, with nothing of the entry around it,
-   so there is no key here to tell the two senses apart; changing the
-   sages' field names in wheel-notes.js is the only real fix. */
+   The same English words describe oceans, terraces and continents in
+   Explorer. Scope these readings to the Wheel's fact lists. */
+const wheelFacts = {
+  'Held by': 'Koło trzyma', 'Holds': 'W dłoniach',
+  'white': 'biały', 'green': 'zielony', 'blue': 'niebieski', 'red': 'czerwony'
+};
 Object.assign(T, {
   "Against": "Przeciw",
   "Also found": "Spotykana też w",
@@ -2523,39 +2521,35 @@ Object.assign(T, {
   "White Beryl · Tibetan catalogue": "Biały Beryl · katalog tybetański",
   "Close the mansion index": "Zamknij indeks rezydencji księżycowych",
   "Close the calculator": "Zamknij kalkulator",
-  "After Desi Sangye Gyatso’s <i>White Beryl</i> (Phug tradition), read with Mipham’s separately attributed notes.": "Według <i>Białego Berylu</i> Desiego Sangje Gjaco (tradycja Phug), czytanego z osobno przypisanymi uwagami Mipama.",
+  "Follow the Moon through its twenty-eight stations. Select a mansion to see its shape and explore its traditional associations.": "Podążaj za Księżycem przez dwadzieścia osiem stacji. Wybierz rezydencję, aby poznać jej kształt i tradycyjne powiązania.",
   "Show in the world": "Pokaż w świecie",
   "Tour the 28": "Przejdź przez 28",
   "Clear selection": "Wyczyść wybór",
-  "In the world the 28 stand in equal places on a ring, grouped by White Beryl’s elemental directions: six to each cardinal direction, one to each intermediate one. The arrangement is illustrative and does not show astronomical positions.": "W świecie 28 rezydencji stoi w równych odstępach na pierścieniu, pogrupowanych według kierunków żywiołów z Białego Berylu: po sześć na każdy kierunek główny i po jednej na każdy pośredni. Układ jest poglądowy i nie przedstawia położeń astronomicznych.",
-  "Four forms follow a secondary source because their opening lines are lost in the supplied text. They are marked “Secondary source” here and drawn inside a dashed ring in the world.": "Cztery kształty opierają się na źródle wtórnym, ponieważ ich początkowe wersy zaginęły w dostarczonym tekście. Oznaczono je tutaj jako „Źródło wtórne”, a w świecie narysowano w przerywanym pierścieniu.",
-  "About the count and the sources": "O liczbie i źródłach",
-  "White Beryl gives the lunar mansions as twenty-eight. Because gro bzhin and byi bzhin share one allotment, the count is twenty-seven when the two are combined (U p. 18, lines 607–608).": "Biały Beryl podaje dwadzieścia osiem rezydencji księżycowych. Ponieważ gro bzhin i byi bzhin dzielą jeden przydział, po ich połączeniu liczba wynosi dwadzieścia siedem (U s. 18, wiersze 607–608).",
-  "Forms, star counts and deities are read from each mansion’s passage in chapter 33 of the lower volume (printed pp. 313–328). The two element lists are L p. 334, lines 10799–10812 (four- and five-element lists); the directions U pp. 257–258, lines 9430–9443 (elemental directions); the rulers L p. 376, lines 12168–12173 (seven planetary rulers, four mansions each). English renderings are working translations.": "Kształty, liczby gwiazd i bóstwa odczytano z ustępu poświęconego każdej rezydencji w rozdziale 33 tomu dolnego (drukowane s. 313–328). Dwie listy żywiołów to L s. 334, wiersze 10799–10812 (listy czterech i pięciu żywiołów); kierunki — U s. 257–258, wiersze 9430–9443 (kierunki żywiołów); władcy — L s. 376, wiersze 12168–12173 (siedmiu władców planetarnych, po cztery rezydencje). Przekłady są robocze.",
-  "Mipham’s <i>Notes on Elemental Astrology, Clarifying the Essence</i> (nag rtsis brjed byang snying po gsal ba), appended to the lower volume, clarifies difficult points in the Phug-tradition White Beryl and also enumerates twenty-eight. It supplies no alternative set of forms, and is cited as his own work.": "<i>Notatki o astrologii żywiołów, wyjaśniające istotę</i> Mipama (nag rtsis brjed byang snying po gsal ba), dołączone do tomu dolnego, objaśniają trudne miejsca Białego Berylu tradycji Phug i również wyliczają dwadzieścia osiem. Nie podają innego zestawu kształtów i są cytowane jako jego własne dzieło.",
-  "Readings still awaiting the page images: the lost openings of snar ma, skag, nag pa and khrums smad. The readings of sa ga (ra mgo, goat head) and rgyal (three stars, a rounded form) are the project owner’s corrections of the OCR. The drawings are modern interpretations of the textual forms; the star nodes give counts, not positions, and no deity is portrayed.": "Odczyty czekające na obrazy stron: zaginione początki snar ma, skag, nag pa i khrums smad. Odczyty sa ga (ra mgo, głowa kozy) i rgyal (trzy gwiazdy, kształt zaokrąglony) to poprawki OCR wniesione przez autora projektu. Rysunki są współczesnymi interpretacjami kształtów z tekstu; punkty gwiazd podają liczby, nie położenia, i żadne bóstwo nie jest przedstawione.",
+  "How to read the ring": "Jak czytać pierścień",
+  "The ring groups the mansions by direction. Six face each cardinal direction and one faces each intermediate direction. The gold dots count the stars. Their positions are illustrative.": "Na pierścieniu każdemu z czterech głównych kierunków odpowiada sześć rezydencji, a każdemu z kierunków pośrednich po jednej. Złote punkty pokazują liczbę gwiazd. Ich rozmieszczenie jest umowne.",
+  "Two neighbours, gro bzhin and byi bzhin, share a station in the count of twenty-seven. The Indian calculator below divides the zodiac into twenty-seven equal sectors.": "Gdy dwie sąsiednie rezydencje, gro bzhin i byi bzhin, liczy się jako jedną, jest ich dwadzieścia siedem. Poniższy kalkulator indyjski dzieli zodiak na dwadzieścia siedem równych odcinków.",
+  "Desi Sangye Gyatso’s White Beryl, chapter 33, describes the twenty-eight mansions. Mipham’s notes on elemental astrology also count twenty-eight.": "Desi Sangje Gjaco opisuje dwadzieścia osiem rezydencji w rozdziale 33 Białego Berylu. Tyle samo wymienia Mipam w swoich notatkach o astrologii żywiołów.",
+  "The opening lines for snar ma, skag, nag pa and khrums smad come from the Tibetan transcription. Comparison with the printed pages is still pending.": "Początkowe wersy dla snar ma, skag, nag pa i khrums smad pochodzą z tybetańskiej transkrypcji. Pozostaje je porównać z wydaniem drukowanym.",
   "The twenty-eight, in the Tibetan order": "Dwadzieścia osiem w porządku tybetańskim",
   "A separate system:": "Osobny system:",
-  "Secondary source": "Źródło wtórne",
-  "Associations and source": "Przyporządkowania i źródło",
+  "Associations": "Powiązania",
+  "Reading notes": "Uwagi do tekstu",
   "Selection cleared": "Wybór wyczyszczony",
-  "Form in the text": "Kształt w tekście",
   "Stars": "Gwiazdy",
-  "Stars, secondary table": "Gwiazdy, tabela wtórna",
-  "Not legible in the OCR": "Nieczytelne w OCR",
-  "Element, four-element list": "Żywioł, lista czterech żywiołów",
-  "Element, five-element list": "Żywioł, lista pięciu żywiołów",
+  "(secondary table)": "(według tabeli pomocniczej)",
+  "Four-element system": "Układ czterech żywiołów",
+  "Five-element system": "Układ pięciu żywiołów",
   "Elemental direction": "Kierunek żywiołu",
-  "Planetary ruler (White Beryl)": "Władca planetarny (Biały Beryl)",
-  "Deity named in the passage": "Bóstwo wymienione w ustępie",
-  "Not preserved: the opening is lost in the OCR": "Niezachowane: początek zaginął w OCR",
+  "Planetary ruler": "Władca planetarny",
+  "Associated deity": "Bóstwo",
+  "Unidentified": "Nieustalone",
   "damaged reading": "odczyt uszkodzony",
   "uncertain reading": "odczyt niepewny",
-  "Evidence": "Świadectwo",
-  "White Beryl, lower volume": "Biały Beryl, tom dolny",
-  "Source status": "Status źródła",
-  "Secondary source: the form follows the secondary Tibetan table": "Źródło wtórne: kształt według wtórnej tabeli tybetańskiej",
-  "Read in the White Beryl OCR": "Odczytane w OCR Białego Berylu",
+  "the serpent planet": "wężowa planeta",
+  "The five stars of Rohiṇī form a cart.": "Pięć gwiazd Rohiṇī układa się w kształt wozu.",
+  "The six stars of Āśleṣā form the spread hood of a serpent.": "Sześć gwiazd Āśleṣā układa się w kształt rozpostartego kaptura węża.",
+  "The single star of Citrā resembles the heart of a lotus.": "Jedyna gwiazda Citrā przypomina serce lotosu.",
+  "The two stars of Uttarabhādrapadā form an ear.": "Dwie gwiazdy Uttarabhādrapadā układają się w kształt ucha.",
   "Order": "Kolejność",
   "Wind": "Wiatr", "Fire": "Ogień", "Water": "Woda", "Earth": "Ziemia", "Wood": "Drewno", "Iron": "Żelazo",
   "Northeast": "Północny wschód", "Southeast": "Południowy wschód", "Southwest": "Południowy zachód", "Northwest": "Północny zachód",
@@ -2573,7 +2567,7 @@ Object.assign(T, {
   "Human leg": "Noga ludzka",
   "Throne": "Tron",
   "Hand": "Dłoń",
-  "Lotus seed-head (fruit)": "Owocostan lotosu (owoc)",
+  "Heart of a lotus": "Serce lotosu",
   "Jewel": "Klejnot",
   "Goat head (ra mgo)": "Głowa kozy (ra mgo)",
   "ར་མགོའི་དབྱིབས (ra mgo’i dbyibs), “the shape of a goat’s head”, as corrected by the project owner; the OCR had misread it as ri mgo.": "ར་མགོའི་དབྱིབས (ra mgo’i dbyibs), „kształt głowy kozy”, w poprawce autora projektu; OCR błędnie odczytał ri mgo.",
@@ -2605,17 +2599,12 @@ Object.assign(T, {
   "the Sun": "Słońce",
   "OCR reads “dus ni rta ‹gap› lha dri za”: either rta lha (horse deities) or dri za (gandharva) may be the god named; the page image decides.": "OCR podaje „dus ni rta ‹luka› lha dri za”: wymienionym bogiem mogą być rta lha (bóstwa koni) albo dri za (gandharwa); rozstrzygnie obraz strony.",
   "U:9443 places bra nye in the northeast, correcting the secondary table’s northwest.": "U:9443 umieszcza bra nye na północnym wschodzie, poprawiając północny zachód z tabeli wtórnej.",
-  "The opening line is lost in the OCR; the cart follows the secondary Tibetan table.": "Początkowy wers zaginął w OCR; wóz według wtórnej tabeli tybetańskiej.",
-  "The opening line is lost in the OCR; the serpent hood follows the secondary Tibetan table.": "Początkowy wers zaginął w OCR; kaptur węża według wtórnej tabeli tybetańskiej.",
-  "The opening line is lost in the OCR; the lotus fruit follows the secondary Tibetan table.": "Początkowy wers zaginął w OCR; owoc lotosu według wtórnej tabeli tybetańskiej.",
-  "The opening line is lost in the OCR; the ear follows the secondary Tibetan table.": "Początkowy wers zaginął w OCR; ucho według wtórnej tabeli tybetańskiej.",
   "The line reads རྒྱལ་ནི་སྐར་གསུམ་རིལ་བའི་དབྱིབས (rgyal ni skar gsum ril ba’i dbyibs), “rgyal has three stars, a rounded form”, as corrected by the project owner from the damaged OCR opening.": "Wers brzmi རྒྱལ་ནི་སྐར་གསུམ་རིལ་བའི་དབྱིབས (rgyal ni skar gsum ril ba’i dbyibs), „rgyal ma trzy gwiazdy, kształt zaokrąglony”, w poprawce autora projektu do uszkodzonego początku w OCR.",
   "Saturn is named as deity here while the rulership list assigns Mars: two different roles, both kept.": "Saturn jest tu wymieniony jako bóstwo, a lista władców przypisuje Marsa: dwie różne role, obie zachowane.",
   "Read at the head of a damaged line.": "Odczytane na początku uszkodzonego wersu.",
   "The opening is damaged and the star count is not legible.": "Początek jest uszkodzony, a liczba gwiazd nieczytelna.",
   "The deity clause breaks off after “lha me” at the end of L:10345.": "Zdanie o bóstwie urywa się po „lha me” na końcu L:10345.",
   "Wind in the four-element list and fire in the five-element list: the source’s two classifications, not a contradiction.": "Wiatr na liście czterech żywiołów i ogień na liście pięciu: dwie klasyfikacje źródła, nie sprzeczność.",
-  "The clause “lha ni nyi ma zla” is cut off in L:10363.": "Zdanie „lha ni nyi ma zla” jest urwane w L:10363.",
   "The clause “rus mtshan dbang po me lha” does not clearly divide the clan from the deity.": "Zdanie „rus mtshan dbang po me lha” nie oddziela wyraźnie rodu od bóstwa.",
   "glang po is an elephant, distinct from glang (bull) and from byi bzhin’s glang mgo, ox head.": "glang po to słoń, różny od glang (byk) i od glang mgo, głowy wołu, przy byi bzhin.",
   "The clause “lha nyi” is cut off at the end of L:10420.": "Zdanie „lha nyi” urywa się na końcu L:10420.",
@@ -2628,10 +2617,7 @@ Object.assign(T, {
   "Also written <i>mon gre</i>.": "Zapisywane także <i>mon gre</i>.",
   "Also written <i>snron</i>.": "Zapisywane także <i>snron</i>.",
   "Also written <i>snrubs</i>.": "Zapisywane także <i>snrubs</i>.",
-  "The drawing follows the secondary source and is set inside a dashed ring.": "Rysunek opiera się na źródle wtórnym i jest umieszczony w przerywanym pierścieniu.",
-  "The drawing is a modern interpretation of the textual form.": "Rysunek jest współczesną interpretacją kształtu z tekstu.",
   "Modern drawing of the textual form": "Współczesny rysunek kształtu z tekstu",
-  "Modern drawing after a secondary source": "Współczesny rysunek według źródła wtórnego",
   "Lunar mansion": "Rezydencja księżycowa",
   "White Beryl": "Biały Beryl",
   "an optional layer": "warstwa opcjonalna",
@@ -2641,11 +2627,9 @@ Object.assign(T, {
   "Mipham, appended notes": "Mipam, dołączone notatki",
   "In the world": "W świecie",
   "An illustrative ring, off until shown": "Poglądowy pierścień, ukryty do czasu włączenia",
-  "White Beryl names twenty-eight lunar mansions and treats each in turn: its form, its stars, its element and the deity its passage names. This model follows its Tibetan sequence, beginning with tha skar (dbyu gu). Because gro bzhin and byi bzhin share one allotment, the count becomes twenty-seven when the two are combined.": "Biały Beryl wymienia dwadzieścia osiem rezydencji księżycowych i omawia każdą po kolei: jej kształt, gwiazdy, żywioł i bóstwo wymienione w ustępie. Model idzie za tybetańską kolejnością, zaczynając od tha skar (dbyu gu). Ponieważ gro bzhin i byi bzhin dzielą jeden przydział, po ich połączeniu liczba wynosi dwadzieścia siedem.",
-  "Shown in the world, the twenty-eight stand in equal places on a ring outside the circuit of the sun and moon, grouped by White Beryl’s elemental directions: six to each cardinal direction and one to each intermediate one. The arrangement is illustrative and gives no astronomical positions.": "Pokazane w świecie, dwadzieścia osiem rezydencji stoi w równych odstępach na pierścieniu poza obiegiem słońca i księżyca, pogrupowanych według kierunków żywiołów z Białego Berylu: po sześć na każdy kierunek główny i po jednej na każdy pośredni. Układ jest poglądowy i nie podaje położeń astronomicznych.",
-  "The drawings are modern interpretations of the textual forms. The four whose opening lines are lost in the supplied text follow a secondary table and are marked as such. Every entry keeps the four-element and five-element assignments, the direction, the planetary ruler and the deity named in the passage as separate facts.": "Rysunki są współczesnymi interpretacjami kształtów z tekstu. Cztery, których początkowe wersy zaginęły w dostarczonym tekście, opierają się na tabeli wtórnej i są tak oznaczone. Każde hasło zachowuje przyporządkowanie do czterech i do pięciu żywiołów, kierunek, władcę planetarnego i bóstwo wymienione w ustępie jako osobne fakty.",
-  "Mipham’s notes on elemental astrology, appended to the same volume, clarify difficult points in White Beryl and are cited as his own work. The Indian Jyotiṣa calculator, with the Lahiri ayanamsa, is a separate system.": "Notatki Mipama o astrologii żywiołów, dołączone do tego samego tomu, objaśniają trudne miejsca Białego Berylu i są cytowane jako jego własne dzieło. Indyjski kalkulator Jyotiṣa z ajanamsą Lahiri to osobny system.",
-  "White Beryl (Vaiḍūrya dkar po), Phug tradition, Desi Sangye Gyatso; count U p. 18, lines 607–608; elements L p. 334, lines 10799–10812 (four- and five-element lists); directions U pp. 257–258, lines 9430–9443 (elemental directions); rulers L p. 376, lines 12168–12173 (seven planetary rulers, four mansions each). Mipham, <i>nag rtsis brjed byang snying po gsal ba</i>, L p. 474 ff. Working translations after the audit of the supplied OCR.": "Biały Beryl (Vaiḍūrya dkar po), tradycja Phug, Desi Sangje Gjaco; liczba U s. 18, wiersze 607–608; żywioły L s. 334, wiersze 10799–10812 (listy czterech i pięciu żywiołów); kierunki U s. 257–258, wiersze 9430–9443 (kierunki żywiołów); władcy L s. 376, wiersze 12168–12173 (siedmiu władców planetarnych, po cztery rezydencje). Mipam, <i>nag rtsis brjed byang snying po gsal ba</i>, L s. 474 i nast. Przekłady robocze na podstawie analizy dostarczonego OCR.",
+  "The Moon passes through a series of stations called lunar mansions. In the Tibetan sequence, the first is tha skar and the last is nam gru. Two neighbours, gro bzhin and byi bzhin, share a station when the mansions are counted as twenty-seven.": "Na swojej drodze Księżyc przemierza kolejne stacje, zwane rezydencjami księżycowymi. W tybetańskiej kolejności pierwszą jest tha skar, a ostatnią nam gru. Gdy dwie sąsiednie rezydencje, gro bzhin i byi bzhin, liczy się jako jedną, jest ich dwadzieścia siedem.",
+  "Around the world, six mansions face each cardinal direction and one faces each intermediate direction. The ring shows their traditional order. Use the Indian Jyotiṣa calculator for the Moon’s position.": "Każdemu z czterech głównych kierunków odpowiada sześć rezydencji, a każdemu z kierunków pośrednich po jednej. Pierścień pokazuje ich tradycyjną kolejność. Położenie Księżyca możesz obliczyć za pomocą indyjskiego kalkulatora Jyotiṣa.",
+  "Each drawing gives a shape to a group of stars. The gold dots show how many stars it contains. The two sets of elements come from different systems of calculation, one using four elements and the other five.": "Każdy rysunek przedstawia kształt, jaki tworzą gwiazdy. Złote punkty pokazują ich liczbę. Dwa układy żywiołów pochodzą z różnych systemów obliczeń. Jeden uwzględnia cztery żywioły, drugi pięć.",
   "About this calculation": "O tym obliczeniu",
   "The Moon’s nakṣatra in the Indian system: twenty-seven equal sectors of the sidereal zodiac, measured with the Lahiri ayanamsa from a geocentric lunar position, with its pada and Vimshottari lord.": "Nakszatra Księżyca w systemie indyjskim: dwadzieścia siedem równych sektorów zodiaku gwiazdowego, mierzonych z ajanamsą Lahiri od geocentrycznego położenia Księżyca, wraz z padą i władcą Vimshottari.",
   "The 28 Lunar Mansions catalogue follows Tibetan sources, chiefly White Beryl, and is a separate system. A result names the corresponding catalogue entry as a cross-reference only. The Vimshottari lord is not White Beryl’s planetary ruler, and the ring in the world is not used for the calculation.": "Katalog 28 rezydencji księżycowych opiera się na źródłach tybetańskich, głównie na Białym Berylu, i jest osobnym systemem. Wynik wskazuje odpowiadające hasło katalogu wyłącznie jako odsyłacz. Władca Vimshottari nie jest władcą planetarnym Białego Berylu, a pierścień w świecie nie służy do obliczeń.",
@@ -2723,8 +2707,8 @@ const LUNAR_PATTERNS = [
   [/^Selected: (\d+), (.+)$/, 'Wybrano: $1, $2'],
   [/^also (.+)$/, 'także $1'],
   [/^p\. (\d+), line (\d+)$/, 's. $1, wiersz $2'],
-  [/^White Beryl, lower volume, printed p\. (\d+), line (\d+)\. White Beryl \(Vaiḍūrya dkar po\), Phug tradition, Desi Sangye Gyatso\. Working translation\.$/,
-    'Biały Beryl, tom dolny, drukowana s. $1, wiersz $2. Biały Beryl (Vaiḍūrya dkar po), tradycja Phug, Desi Sangje Gjaco. Przekład roboczy.'],
+  [/^White Beryl, lower volume, p\. (\d+), line (\d+)\.$/, 'Biały Beryl, tom dolny, s. $1, wiersz $2.'],
+  [/^White Beryl, chapter 33, p\. (\d+) \(transcription, block (\d+)\)\.$/, 'Biały Beryl, rozdział 33, s. $1 (transkrypcja, blok $2).'],
   [/^(\d+) of the 28 drawings did not load\. They are asked for again the next time the layer is shown\.$/,
     '$1 z 28 rysunków nie wczytało się. Zostaną pobrane ponownie przy następnym pokazaniu warstwy.'],
   [/^Use this device’s zone: (.+)$/, 'Użyj strefy tego urządzenia: $1'],
@@ -2942,12 +2926,43 @@ let lang = 'en';
 
 const skipped = el => OPAQUE.has(el.tagName) || el.hasAttribute('data-no-localize');
 
+// Keep only values the translator changed, keyed by their actual DOM nodes.
+// Polish phrases need not be unique. Deriving English from a reverse
+// dictionary would also lose whitespace, punctuation and inline links.
+let originals = new WeakMap();
+function remember(node, key, english, polish) {
+  if (!originals.has(node)) originals.set(node, {});
+  originals.get(node)[key] = { english, polish };
+}
+function restoreEnglish() {
+  observer.disconnect();
+  observing = false;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.nodeType === 1 && OPAQUE.has(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  for (let node = document.body; node; node = walker.nextNode()) {
+    const saved = originals.get(node);
+    if (!saved) continue;
+    // The app may have moved on since this translation, e.g. to a new verse.
+    if (saved.text && node.nodeValue === saved.text.polish) node.nodeValue = saved.text.english;
+    if (saved.markup && node.innerHTML === saved.markup.polish) node.replaceChildren(...saved.markup.english);
+    for (const attr of ATTRS) {
+      if (saved[attr] && node.getAttribute(attr) === saved[attr].polish)
+        node.setAttribute(attr, saved[attr].english);
+    }
+  }
+  originals = new WeakMap();
+}
+
 function translateAttrs(el, only) {
   for (const a of (only ? [only] : ATTRS)) {
     if (!el.hasAttribute(a)) continue;
     const cur = el.getAttribute(a);
     const next = tr(cur);
-    if (next !== cur) el.setAttribute(a, next);
+    if (next !== cur) {
+      remember(el, a, cur, next);
+      el.setAttribute(a, next);
+    }
   }
 }
 
@@ -2964,20 +2979,28 @@ function markupCandidate(el) {
 function translateMarkup(el) {
   if (!MARKUP.size || !markupCandidate(el)) return;
   const html = el.innerHTML;
-  if (MARKUP.has(html)) { if (T[html] !== html) el.innerHTML = T[html]; return; }   // rule 1
-  if (!spaced(html)) return;
-  const flat = collapse(html);
-  if (flat.length > MARKUP_MAX) return;
-  const found = LOOSE_MARKUP.get(flat);
-  if (found && found !== html) el.innerHTML = found;
+  let found = MARKUP.has(html) ? T[html] : null;
+  if (!found && spaced(html)) {
+    const flat = collapse(html);
+    if (flat.length <= MARKUP_MAX) found = LOOSE_MARKUP.get(flat);
+  }
+  if (!found || found === html) return;
+  const children = [...el.childNodes];
+  el.innerHTML = found;
+  remember(el, 'markup', children, el.innerHTML);
 }
 
 function translateText(node) {
   const parent = node.parentElement;
   if (parent && (OPAQUE.has(parent.tagName) || parent.closest('[data-no-localize]'))) return;
   const value = node.nodeValue;
-  const next = tr(value);
-  if (next !== value) { node.nodeValue = next; return; }
+  const next = has(wheelFacts, value) && parent?.closest('[data-locale-context="wheel"]')
+    ? wheelFacts[value] : tr(value);
+  if (next !== value) {
+    remember(node, 'text', value, next);
+    node.nodeValue = next;
+    return;
+  }
   if (!spaced(value)) return;
   /* The same phrase with the margins of the page taken off, put to the table
      and to the patterns alike: a sentence following a <b> arrives with the
@@ -2988,6 +3011,7 @@ function translateText(node) {
   const found = LOOSE.get(flat) || tr(flat);
   if (!found || found === flat) return;
   node.nodeValue = value.match(/^\s*/)[0] + found + value.match(/\s*$/)[0];
+  remember(node, 'text', value, node.nodeValue);
 }
 
 /* one walk of one subtree: elements for their attributes and their markup,
@@ -3020,19 +3044,17 @@ function setLanguage(next) {
   const target = next === 'pl' ? 'pl' : 'en';
   if (target === lang) return;
   try { localStorage.setItem('ws-language', target); } catch {}
-  /* English cannot be walked back onto the page: it is no longer there */
-  if (target === 'en') { location.reload(); return; }
+  if (target === 'en') restoreEnglish();
   lang = target;
   apply();
-  loadTexts();
-  window.dispatchEvent(new CustomEvent('ws-language-change', { detail: { lang } }));
+  window.dispatchEvent(new CustomEvent('ws-language-change', { detail: { lang, language: lang } }));
 }
 
 const observer = new MutationObserver(records => {
   if (lang !== 'pl') return;
   for (const r of records) {
     if (r.type === 'characterData') { translateText(r.target); continue; }
-    if (r.target.nodeType !== 1 || skipped(r.target)) continue;
+    if (r.target.nodeType !== 1 || skipped(r.target) || r.target.closest('[data-no-localize]')) continue;
     if (r.type === 'attributes') { translateAttrs(r.target, r.attributeName); continue; }
     for (const added of r.addedNodes) translateNode(added);
     translateMarkup(r.target);                 // children changed; the phrase may be whole now
@@ -3042,12 +3064,6 @@ const observer = new MutationObserver(records => {
   observer.takeRecords();
 });
 
-/* The square write-ups and the cosmology entries are most of the weight of a
-   language pack and none of its use to a reader in English, who is served this
-   file all the same. They sit in pl-texts.js, fetched only once Polish is the
-   language in hand, and folded in when they arrive. */
-const HERE = document.currentScript && document.currentScript.src;
-let asked = false;
 function add(more) {
   let added = 0;
   for (const key of Object.keys(more || {})) if (!has(T, key)) { T[key] = more[key]; added++; }
@@ -3056,29 +3072,17 @@ function add(more) {
   if (lang === 'pl') { reindex(); apply(); }
   return added;
 }
-function loadTexts() {
-  if (asked || lang !== 'pl' || !HERE) return;
-  asked = true;
-  const el = document.createElement('script');
-  el.src = new URL('pl-texts.js', HERE).href;
-  el.async = true;
-  el.addEventListener('error', () => { asked = false; });   // offline, or not served yet
-  document.head.appendChild(el);
+const api = { translations: T, translate: tr, apply, setLanguage, add,
+  get language() { return lang; } };
+if (document.currentScript?.registerLocale) {
+  document.currentScript.registerLocale(api);
+  return;
 }
-
+// The worksheet builder and standalone readers also use this file directly.
+window.WorldSystemLocale = api;
 function boot() {
-  if (Array.isArray(window.__wsLocaleQueue)) {
-    for (const more of window.__wsLocaleQueue) {
-      for (const key of Object.keys(more || {})) if (!has(T, key)) T[key] = more[key];
-    }
-    delete window.__wsLocaleQueue;
-  }
   try { lang = localStorage.getItem('ws-language') === 'pl' ? 'pl' : 'en'; } catch {}
   apply();
-  loadTexts();
 }
-
-window.WorldSystemLocale = { translations: T, translate: tr, apply, setLanguage, add,
-  get language() { return lang; } };
 if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();

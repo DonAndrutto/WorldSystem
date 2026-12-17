@@ -43,8 +43,8 @@ body.board-only .bv-tools-body, body.board-only .bv-options-body { bottom: auto;
 .bv-card-end { max-height: 160px; object-fit: contain; }
 .bv-traveling { position: fixed; pointer-events: none; z-index: 30; width: 22px; height: 44px; transform: translate(-50%, -75%); filter: drop-shadow(0 2px 3px #0008); border-bottom: 3px solid var(--player-colour); }
 .bv-board-ghost { position: fixed !important; display: grid !important; margin: 0 !important; pointer-events: none; z-index: 20; }
-.assembling > .bv-sq { animation: board-assemble 400ms both; animation-delay: var(--tile-delay); }
-.disassembling > .bv-sq { animation: board-disassemble 400ms both; animation-delay: var(--tile-delay); }
+.assembling .bv-sq { animation: board-assemble 400ms both; animation-delay: var(--tile-delay); }
+.disassembling .bv-sq { animation: board-disassemble 400ms both; animation-delay: var(--tile-delay); }
 @keyframes board-assemble { from { opacity: 0; transform: translateY(24px) scale(.9); } to { opacity: 1; transform: none; } }
 @keyframes board-disassemble { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-24px) scale(.9); } }
 @media (max-width: 700px) {
@@ -81,7 +81,7 @@ body.board-only .bv-tools-body, body.board-only .bv-options-body { bottom: auto;
   .bv-ask-act { padding: 9px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .assembling > .bv-sq, .disassembling > .bv-sq { animation: none; }
+  .assembling .bv-sq, .disassembling .bv-sq { animation: none; }
 }
 body.board-only .bv-views .t, body.game-view .bv-views .t { display: inline; }
 body.board-only .bv-views .btn, body.game-view .bv-views .btn { padding: 8px; min-height: 36px; }

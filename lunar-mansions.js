@@ -1,6 +1,6 @@
 /* The twenty-eight lunar mansions (rgyu skar), after Sangye Gyatso's
  * White Beryl (Phug tradition), as audited in docs/WHITE-BERYL-LUNAR-MANSIONS.md
- * from the supplied OCR (raw lines in docs/WHITE-BERYL-SOURCE-EXTRACTS.txt).
+ * from the supplied OCR and the Tibetan transcription of chapter 33.
  *
  * This is the Tibetan catalogue and nothing else. The Indian Jyotiṣa
  * calculator (jyotisha.js) keeps its own 27-sector sequence and its own
@@ -15,12 +15,10 @@
  * mansion's own passage names; and the elemental direction (U pp. 257–258)
  * is a traditional arrangement, not a longitude.
  *
- * Provenance. 'primary' means the textual form is read in the supplied White
- * Beryl OCR. 'secondary' marks the four entries whose opening line is lost
- * there (snar ma, skag, nag pa, khrums smad): their forms follow the
- * secondary Tibetan table the audit cites, pending the page images. A star
- * count that is not legible in the OCR is null in `stars.readable`, and any
- * secondary figure is kept apart in `stars.secondary`.
+ * Primary forms come from the supplied White Beryl text. Where the first
+ * OCR missed a line, source.block points into the chapter 33 transcription
+ * in docs/WHITE-BERYL-CH33-EXTRACT.json. The older line and page locate the
+ * passage only. Any counts taken from another table stay in stars.secondary.
  *
  * Line numbers are those of the lower volume L (UTIE0OPI51524892_I1KG12907),
  * pages its printed footers. Forms are working translations from the audit.
@@ -62,7 +60,7 @@ export const ELEMENTS_FIVE = ['wood', 'fire', 'earth', 'iron', 'water'];
 /* A deity is what the mansion's own passage names as its god (lha). Its
    status says how far the OCR carries the reading: 'clear', 'uncertain' (a
    gap or an unclear division inside the clause) or 'damaged' (the words are
-   cut off), and null where the opening that would name it is lost. */
+   cut off), and null where no deity can be identified. */
 const deity = (wylie, tibetan, gloss, status = 'clear', note = '') => ({ wylie, tibetan, gloss, status, note });
 
 const m = (o) => Object.freeze({ ...o, stars: Object.freeze(o.stars), form: Object.freeze(o.form),
@@ -92,12 +90,12 @@ export const MANSIONS = Object.freeze([
       deity: deity('me lha', 'མེ་ལྷ་', 'Agni, the fire god'),
       source: { line: 10168, page: 314 }, provenance: 'primary' }),
   m({ id: 'lm_snar_ma', order: 4, wylie: 'snar ma', tibetan: 'སྣར་མ་', sanskrit: 'Rohiṇī',
-      stars: { readable: null, secondary: 5 },
-      form: { en: 'Cart', source: '', provenance: 'secondary',
-        note: 'The opening line is lost in the OCR; the cart follows the secondary Tibetan table.' },
+      stars: { readable: 5, secondary: null },
+      form: { en: 'Cart', source: 'ཤིང་རྟའི་དབྱིབས', provenance: 'primary',
+        opening: 'སྣར་མ་སྐར་ལྔ་ཤིང་རྟའི་དབྱིབས།', translation: 'The five stars of Rohiṇī form a cart.' },
       fourElement: 'earth', fiveElement: 'wood', direction: 'E', ruler: 'mercury',
       deity: null,
-      source: { line: 10185, page: 315 }, provenance: 'secondary' }),
+      source: { line: 10185, page: 315, block: 124 }, provenance: 'primary' }),
   m({ id: 'lm_mgo', order: 5, wylie: 'mgo', tibetan: 'མགོ་', sanskrit: 'Mṛgaśīrṣa',
       stars: { readable: 3, secondary: null },
       form: { en: 'Deer head', source: 'རི་དྭགས་མགོ', provenance: 'primary' },
@@ -124,12 +122,12 @@ export const MANSIONS = Object.freeze([
       deity: deity('phur bu', 'ཕུར་བུ་', 'Jupiter (Bṛhaspati)'),
       source: { line: 10256, page: 317 }, provenance: 'primary' }),
   m({ id: 'lm_skag', order: 9, wylie: 'skag', tibetan: 'སྐག་', sanskrit: 'Āśleṣā',
-      stars: { readable: null, secondary: 6 },
-      form: { en: 'Expanded serpent hood', source: '', provenance: 'secondary',
-        note: 'The opening line is lost in the OCR; the serpent hood follows the secondary Tibetan table.' },
+      stars: { readable: 6, secondary: null },
+      form: { en: 'Expanded serpent hood', source: 'གདེངས་ཀའི་དབྱིབས', provenance: 'primary',
+        opening: 'སྐག་ནི་སྐར་དྲུག་གདེངས་ཀའི་དབྱིབས།', translation: 'The six stars of Āśleṣā form the spread hood of a serpent.' },
       fourElement: 'water', fiveElement: 'earth', direction: 'SE', ruler: 'moon',
       deity: deity('lto ’gro', 'ལྟོ་འགྲོ་', 'serpents (“belly-goers”)'),
-      source: { line: 10273, page: 317 }, provenance: 'secondary' }),
+      source: { line: 10273, page: 317, block: 134 }, provenance: 'primary' }),
   m({ id: 'lm_mchu', order: 10, wylie: 'mchu', tibetan: 'མཆུ་', sanskrit: 'Maghā',
       stars: { readable: 6, secondary: null },
       form: { en: 'River', source: 'ཆུ་བོ་འདྲ', provenance: 'primary' },
@@ -158,12 +156,12 @@ export const MANSIONS = Object.freeze([
       source: { line: 10345, page: 320 }, provenance: 'primary',
       readingNote: 'Wind in the four-element list and fire in the five-element list: the source’s two classifications, not a contradiction.' }),
   m({ id: 'lm_nag_pa', order: 14, wylie: 'nag pa', tibetan: 'ནག་པ་', sanskrit: 'Citrā',
-      stars: { readable: null, secondary: 1 },
-      form: { en: 'Lotus seed-head (fruit)', source: '', provenance: 'secondary',
-        note: 'The opening line is lost in the OCR; the lotus fruit follows the secondary Tibetan table.' },
+      stars: { readable: 1, secondary: null },
+      form: { en: 'Heart of a lotus', source: 'པད་སྙིང་དབྱིབས', provenance: 'primary',
+        opening: 'ནག་པ་སྐར་གཅིག་པད་སྙིང་དབྱིབས།', translation: 'The single star of Citrā resembles the heart of a lotus.' },
       fourElement: 'wind', fiveElement: 'fire', direction: 'S', ruler: 'saturn',
-      deity: deity('nyi ma zla …', '', '', 'damaged', 'The clause “lha ni nyi ma zla” is cut off in L:10363.'),
-      source: { line: 10362, page: 320 }, provenance: 'secondary' }),
+      deity: deity('nyi ma', 'ཉི་མ་', 'the Sun'),
+      source: { line: 10362, page: 320, block: 144 }, provenance: 'primary' }),
   m({ id: 'lm_sa_ri', order: 15, wylie: 'sa ri', tibetan: 'ས་རི་', sanskrit: 'Svātī',
       stars: { readable: 1, secondary: null },
       form: { en: 'Jewel', source: 'ནོར་བུའི་དབྱིབས', provenance: 'primary' },
@@ -248,12 +246,12 @@ export const MANSIONS = Object.freeze([
       deity: deity('’ba’ zhig ’tsho ba', 'འབའ་ཞིག་འཚོ་བ་', ''),
       source: { line: 10561, page: 327 }, provenance: 'primary' }),
   m({ id: 'lm_khrums_smad', order: 27, wylie: 'khrums smad', tibetan: 'ཁྲུམས་སྨད་', sanskrit: 'Uttarabhādrapadā',
-      stars: { readable: null, secondary: 2 },
-      form: { en: 'Ear', source: '', provenance: 'secondary',
-        note: 'The opening line is lost in the OCR; the ear follows the secondary Tibetan table.' },
+      stars: { readable: 2, secondary: null },
+      form: { en: 'Ear', source: 'རྣ་བའི་དབྱིབས', provenance: 'primary',
+        opening: 'ཁྲུམས་སྨད་སྐར་གཉིས་རྣ་བའི་དབྱིབས།', translation: 'The two stars of Uttarabhādrapadā form an ear.' },
       fourElement: 'water', fiveElement: 'water', direction: 'N', ruler: 'venus',
-      deity: null,
-      source: { line: 10577, page: 327 }, provenance: 'secondary' }),
+      deity: deity('sbrul gza’', 'སྦྲུལ་གཟའ་', 'the serpent planet'),
+      source: { line: 10577, page: 327, block: 170 }, provenance: 'primary' }),
   m({ id: 'lm_nam_gru', order: 28, wylie: 'nam gru', tibetan: 'ནམ་གྲུ་', sanskrit: 'Revatī',
       stars: { readable: 32, secondary: null },
       form: { en: 'Boat', source: 'གྲུ་དབྱིབས', provenance: 'primary' },
@@ -300,5 +298,8 @@ export function directionOfAngle(a) {
 
 /* one line of evidence, as the index and the entry both put it */
 export function evidenceLine(x) {
-  return 'White Beryl, lower volume, printed p. ' + x.source.page + ', line ' + x.source.line;
+  const { page, block, line } = x.source;
+  return block
+    ? 'White Beryl, chapter 33, p. ' + page + ' (transcription, block ' + block + ').'
+    : 'White Beryl, lower volume, p. ' + page + ', line ' + line + '.';
 }

@@ -12,12 +12,9 @@
 //
 // One hand for all of them: a single ink line of one weight, one gold fill,
 // on a soft ivory halo that keeps a glyph legible over the day sky and the
-// night sky alike. The ring round each glyph is solid where the form is read
-// in the supplied White Beryl OCR and dashed where it follows the secondary
-// table (the four lost openings), so provenance shows without colour. Small
-// gold nodes along the foot of the ring give the star count where the OCR
-// makes it legible, and nothing where it does not; they are a count, not
-// the stars' positions, which the text does not give.
+// night sky alike. Each form is attested in the White Beryl text. Small gold
+// nodes count the stars where the text supplies a number. The positions
+// of the nodes are illustrative.
 //
 // These are contemporary drawings from textual descriptions, not copies of
 // any painted or printed witness. ARTWORK.md records what each one follows.
@@ -79,7 +76,7 @@ const GLYPHS = {
     f('M22 102 H74 Q82 102 82 110 Q82 118 74 118 H22 Q14 118 14 110 Q14 102 22 102 Z') + `</g>` +
     f('M66 92 H182 C196 92 204 102 198 116 L188 132 H66 Z', PALE) + l('M72 125 H186') +
     c(74, 110, 7, INK) + `</g>`,
-  // (secondary) cart — an ox-cart: a slatted box on two solid wheels, pole and yoke
+  // shing rta — an ox-cart: a slatted box on two solid wheels, pole and yoke
   lm_snar_ma: () =>
     f('M80 86 H182 V132 H80 Z', PALE) + l('M100 86 V132 M121 86 V132 M142 86 V132 M162 86 V132') +
     l('M80 122 L36 134 M36 118 V150') +
@@ -104,7 +101,7 @@ const GLYPHS = {
     `<ellipse cx="128" cy="170" rx="36" ry="6" fill="${INK}" opacity=".3" stroke="none"/>` +
     `<ellipse cx="128" cy="112" rx="48" ry="46" fill="${GOLD}"/>` +
     l('M98 96 A36 36 0 0 1 126 74'),
-  // (secondary) expanded serpent hood
+  // gdengs ka — expanded serpent hood
   lm_skag: () =>
     f('M114 170 C92 172 80 184 92 192 C110 202 150 202 166 192 C178 184 164 172 142 170 Z', PALE) +
     f('M128 44 C152 44 164 60 168 76 C186 88 196 108 188 130 C182 148 160 160 144 164 L140 184 H116 L112 164 C96 160 74 148 68 130 C60 108 70 88 88 76 C92 60 104 44 128 44 Z') +
@@ -132,7 +129,7 @@ const GLYPHS = {
     `<rect x="88" y="54" width="19" height="66" rx="9.5" fill="${GOLD}"/>` +
     f('M88 112 H167 V150 C167 172 151 184 128 184 C104 184 88 172 88 150 Z') +
     f('M90 146 C78 138 62 124 55 110 C51 100 62 93 71 100 C79 108 85 116 92 124 Z'),
-  // (secondary) lotus seed-head, its fruit
+  // pad snying — heart of a lotus, drawn as the central seed-head
   lm_nag_pa: () =>
     l('M128 146 C125 166 131 180 128 196') +
     f('M78 78 C80 112 104 142 128 148 C152 142 176 112 178 78 Z') +
@@ -221,7 +218,7 @@ const GLYPHS = {
     f('M84 106 H178 V122 H84 Z', PALE) + l('M92 106 C86 84 96 68 112 64 M170 106 V76') +
     c(118, 142, 36) + c(118, 142, 9, INK) +
     l('M118 106 V178 M82 142 H154 M93 117 L143 167 M143 117 L93 167'),
-  // (secondary) an ear
+  // rna ba — an ear
   lm_khrums_smad: () =>
     f('M144 46 C104 42 84 74 86 104 C88 126 102 136 106 152 C110 172 122 188 142 184 C158 180 162 164 154 154 C146 144 150 132 162 118 C176 100 178 74 166 58 C160 50 152 47 144 46 Z') +
     l('M126 76 C150 70 160 90 150 104 C142 116 128 116 124 130 C122 140 130 146 136 150'),
@@ -253,13 +250,13 @@ function starNodes(n) {
 }
 
 function svg(m) {
-  const secondary = m.provenance === 'secondary';
+  const ref = m.source.block ? 'ch. 33 block ' + m.source.block : 'L:' + m.source.line;
   const nodes = m.stars.readable || 0;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 256 256">
-<!-- ${m.id}: ${m.wylie} / ${m.sanskrit} — ${m.form.en} (${m.provenance}; White Beryl L:${m.source.line}, p. ${m.source.page}) -->
+<!-- ${m.id}: ${m.wylie} / ${m.sanskrit} — ${m.form.en} (${m.provenance}; White Beryl ${ref}, p. ${m.source.page}) -->
 <defs><radialGradient id="h"><stop offset="0" stop-color="#fbf6e8" stop-opacity=".84"/><stop offset=".86" stop-color="#fbf6e8" stop-opacity=".84"/><stop offset="1" stop-color="#fbf6e8" stop-opacity="0"/></radialGradient></defs>
 <circle cx="128" cy="128" r="127" fill="url(#h)"/>
-<circle cx="128" cy="128" r="110" fill="none" stroke="${INK}" stroke-width="4"${secondary ? ' stroke-dasharray="15 11"' : ''}${nodes > 12 ? ' opacity=".45"' : ''}/>
+<circle cx="128" cy="128" r="110" fill="none" stroke="${INK}" stroke-width="4"${nodes > 12 ? ' opacity=".45"' : ''}/>
 <g transform="translate(0 4)" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
 ${GLYPHS[m.id]()}
 </g>

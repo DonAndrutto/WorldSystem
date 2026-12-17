@@ -155,6 +155,18 @@ for(const language of ['en','pl']) {
  const settle=async()=>{for(let i=0;i<5;i++) await new Promise(r=>win.setTimeout(r,0));};
  try {
   win.localStorage.setItem('ws-language',language); win.eval(read('locales/pl.js'));
+  const panel=doc.createElement('section');
+  createMansionUI({doc,panel}); doc.body.append(panel); await settle();
+  for (const {id,form} of MANSIONS.filter(m=>m.form.opening)) {
+   const row=panel.querySelector(`[data-id="${id}"]`);
+   const line=row.querySelector('.lm-form [lang=bo]');
+   assert.equal(line.textContent,form.opening);
+   const translation=line.nextElementSibling.textContent;
+   if(language==='pl') assert.notEqual(translation,form.translation,id+' translated into Polish');
+   else assert.equal(translation,form.translation);
+   assert.match(row.querySelector('.lm-sources').textContent,language==='pl'?/transkrypcja, blok/:/transcription, block/);
+  }
+  panel.remove();
   const readings=[];
   for(const [i,m] of MANSIONS.entries()) {
    readings.push(createInterpretation({doc,id:m.id}));

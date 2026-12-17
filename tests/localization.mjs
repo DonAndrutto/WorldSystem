@@ -170,6 +170,59 @@ for (const lang of ['en', 'pl']) {
   assert.equal(doc.body.innerHTML, once, 'a second pass is a no-op');
 }
 
+// ── reversible language changes preserve live DOM and context ───────────────
+{
+  const { doc, win } = open('en');
+  const reader = win.WorldSystemLocale;
+  const label = doc.querySelector('.plain');
+  const button = doc.querySelector('button');
+  const author = doc.querySelector('.prose b');
+  const english = doc.querySelector('.prose').innerHTML;
+  const search = doc.createElement('input');
+  search.value = 'Meru';
+  search.placeholder = 'Search';
+  doc.body.append(search);
+  search.focus();
+  for (let i = 0; i < 2; i++) {
+    reader.setLanguage('pl');
+    await settle(win);
+    assert.equal(button.title, 'Noc');
+    assert.notEqual(search.placeholder, 'Search');
+    assert.equal(label.textContent, i ? 'Góra Meru' : 'Pełna strofa');
+    // A heading and a tooltip can change while Polish is active.
+    label.textContent = 'Mount Meru';
+    button.title = 'Day';
+    await settle(win);
+    assert.equal(label.textContent, 'Góra Meru');
+    reader.setLanguage('en');
+    await settle(win);
+    assert.equal(doc.documentElement.lang, 'en');
+    assert.equal(doc.querySelector('.prose').innerHTML, english);
+    assert.equal(doc.querySelector('.prose b'), author);
+    assert.equal(button.title, 'Day');
+    assert.equal(label.textContent, 'Mount Meru');
+    assert.equal(search.placeholder, 'Search');
+    assert.equal(doc.activeElement, search);
+    assert.equal(search.value, 'Meru');
+    button.title = 'Night';
+  }
+  win.close();
+}
+{
+  const { doc, win } = open('pl', '<dl></dl><dl data-locale-context="wheel"></dl>');
+  const [explorer, wheel] = doc.querySelectorAll('dl');
+  const rows = '<dt>Held by</dt><dt>Holds</dt><dd>white</dd><dd>green</dd><dd>blue</dd><dd>red</dd>';
+  explorer.innerHTML = wheel.innerHTML = rows;
+  await settle(win);
+  const values = dl => [...dl.children].map(c => c.textContent);
+  assert.deepEqual(values(explorer), ['Mieszkańcy','Zawiera','biała','zielona','błękitna','czerwona']);
+  assert.deepEqual(values(wheel), ['Koło trzyma','W dłoniach','biały','zielony','niebieski','czerwony']);
+  win.WorldSystemLocale.setLanguage('en');
+  assert.equal(explorer.innerHTML, rows);
+  assert.equal(wheel.innerHTML, rows);
+  win.close();
+}
+
 // ── a second pack, folded in after the page is already up ────────────────────
 {
   const { doc, win } = open('pl');
@@ -338,11 +391,7 @@ for (const lang of ['en', 'pl']) {
 
   // every line of the verse that says something. The two mantras are said as
   // they are written, and so is the phonetic Tibetan under every line.
-  const page = fs.readFileSync(repo + 'index.html', 'utf8').split('\n');
-  const at = needle => page.findIndex(line => line.startsWith(needle));
-  const box = {};
-  vm.runInContext(page.slice(at('const VERSE = ['), at('const CREDIT =')).join('\n')
-    + '\nbox.VERSE = VERSE;', vm.createContext({ box }));
+  const box = await import('../world-catalogue.js');
   assert.equal(box.VERSE.length, 27, 'the whole offering, line by line');
   for (const [, , english] of box.VERSE) {
     if (/^o\u1e43 /.test(english)) continue;              // a mantra is not translated

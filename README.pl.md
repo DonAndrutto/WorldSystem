@@ -6,6 +6,8 @@ Polska lokalizacja aplikacji WorldSystem: interaktywnego modelu kosmologii Abhid
 
 Wybierz **Polski** w menu **文 EN/PL** w nagłówku lub otwórz **Opcje → Język → Polski**. Wybór jest zapisywany lokalnie na urządzeniu. Nazwy tybetańskie pozostają osobnym przełącznikiem, więc można używać polskiego interfejsu razem z nazwami tybetańskimi. Przy polskim interfejsie przełącznik **Nazwy** przestawia się między **PL** a **བོད**, bo nazwy podawane mimochodem są wtedy polskie.
 
+Zmiana języka działa bez przeładowywania strony. Jeśli polskiej wersji nie uda się wczytać w ciągu 15 sekund, można wybrać **Ponów** albo pozostać przy wersji angielskiej. Otwarty widok i wpisane dane zostają na miejscu.
+
 Polska warstwa obejmuje:
 
 - menu, podpowiedzi, ustawienia, nawigację i komunikaty dostępności;
@@ -40,17 +42,6 @@ oraz opisy pól wraz z cytowanymi strofami. Do decyzji tłumacza pozostają:
   angielskiej („zhi yongsu dakpa…”). Polska transkrypcja byłaby osobną decyzją
   redakcyjną i nie została tu podjęta. Mantry sanskryckie i transliteracja Wyliego
   zostają bez zmian.
-- **„Holds” i „Held by”** w tabeli haseł koła życia — dwie angielskie etykiety już
-  zajęte przez inne znaczenie gdzie indziej w pakiecie („Zawiera”, „Mieszkańcy”) —
-  wracają w tych samych brzmieniach przy sześciu mędrcach i przy Jamie trzymającym
-  koło, choć sens jest tam inny (trzyma, a nie zawiera). Poprawka wymagałaby zmiany
-  nazw pól w `wheel-notes.js`, więc pozostawiono to tłumaczowi do oceny.
-- **Cztery gołe nazwy barw** („white”, „green”, „blue”, „red”) użyte przy sześciu
-  mędrcach dziedziczą rodzaj żeński nadany im wcześniej przez nazwy kontynentów
-  („biała”, „zielona”, „błękitna”, „czerwona”), choć przy postaci mędrca pasowałby
-  rodzaj męski. Ten sam powód co wyżej: pole w tabeli nie niesie żadnego kontekstu
-  poza samym słowem.
-
 - **28 domów księżycowych i kalkulator dźjotiszy**. Polskie teksty tej warstwy
   (w ręcznej części `locales/pl.js`) są wersją roboczą do przejrzenia przez
   tłumacza: „domy księżycowe” dla *rgyu skar*, „Biały beryl” dla *Vaiḍūrya dkar
@@ -70,10 +61,11 @@ Przekład używa m.in. „sfery pragnienia”, „sfery formy”, „sfery bezfo
 ## Rozwój
 
 Pakiet dzieli się na dwa pliki. `locales/pl.js` zawiera interfejs, nazwy pól
-i wzorce zdań składanych z fragmentów; wczytuje się zawsze. `locales/pl-texts.js`
-zawiera długie teksty — opisy 104 pól, haseł kosmologii i podpowiedzi zwiedzania
-mandali — i pobierany jest dopiero po wybraniu polskiego, żeby czytający po
-angielsku nie ściągał kilkuset kilobajtów, których nie zobaczy.
+i wzorce zdań składanych z fragmentów. `locales/pl-texts.js` zawiera opisy
+104 pól, hasła kosmologii i podpowiedzi zwiedzania mandali. Aplikacja uruchamia
+polską wersję po wczytaniu obu plików. W tabelach koła życia osobne reguły
+odróżniają to, co trzymają mędrcy i Jama, od zawartości oceanu i mieszkańców
+tarasów Meru. Nazwy barw przy mędrcach mają rodzaj męski.
 
 Oba pliki dzielą się na część pisaną ręcznie i część składaną z arkuszy. Skrypt
 budujący zapisuje tylko to, co stoi między oznaczonymi liniami; reszta — między

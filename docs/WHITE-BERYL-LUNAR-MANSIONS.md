@@ -34,24 +34,24 @@ L p. 325 treats gro bzhin at line 10503 and then byi bzhin at line 10518. Use **
 
 The shape column translates the asterism descriptions, not a set of fully specified anthropomorphic deities. The current implementation uses transparent 2D glyphs in the 3D world; those drawings are contemporary interpretations of textual forms. Star counts can be represented by small luminous nodes, but the text does not establish their exact spatial coordinates.
 
-A dash means the count is missing from the relevant OCR opening. Where a heading is lost, identification follows the position between intact neighboring entries and the concordance. Elements are cross-checked against L p. 334, lines 10799–10812, and U pp. 257–258. The corrupted water-list word at L:10801 is not silently quoted as corrected; chu stod's water element is clear at L:10473.
+A dash means this catalogue still uses a separate count from the secondary table. For the four recovered openings, the L lines locate the surrounding passages in the older OCR. The Tibetan wording comes from the chapter 33 transcription below. Elements are cross-checked against L p. 334, lines 10799–10812, and U pp. 257–258. The corrupted water-list word at L:10801 is not silently quoted as corrected. The reading for chu stod is clear at L:10473.
 
 | Order | Tibetan / Wylie | Sanskrit concordance | Stars readable | Textual form | Four elements | Five elements | L:line; printed page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | ཐ་སྐར་ / དབྱུ་གུ་ / tha skar / dbyu gu | Aśvinī | 3 | Horse head and neck | wind | water | 10130; p. 313 |
 | 2 | བྲ་ཉེ་ / bra nye | Bharaṇī | 3 | Vulva / female genital form | fire | earth | 10148; p. 314 |
 | 3 | སྨིན་དྲུག་ / smin drug | Kṛttikā | 6 | Razor | fire | wood | 10168; p. 314 |
-| 4 | སྣར་མ་ / snar ma | Rohiṇī | — | Opening lost; cart is a secondary-source lead | earth | wood | 10185; p. 315 |
+| 4 | སྣར་མ་ / snar ma | Rohiṇī | 5 | Cart | earth | wood | 10185; p. 315 |
 | 5 | མགོ་ / mgo | Mṛgaśīrṣa | 3 | Deer head | wind | wood | 10203; p. 315 |
 | 6 | ལག་ / lag | Ārdrā | 1 | Point / circular spot (thig le) | water | wood | 10221; p. 316 |
 | 7 | ནབས་སོ་ / nabs so | Punarvasu | 2 | Throne leg | wind | wood | 10236; p. 316 |
 | 8 | རྒྱལ་ / rgyal | Puṣya | 3 | Rounded form (ril ba'i dbyibs); reading corrected by the project owner | fire | wood | 10256; p. 317 |
-| 9 | སྐག་ / skag | Āśleṣā | — | Opening lost; expanded serpent hood is a secondary-source lead | water | earth | 10273; p. 317 |
+| 9 | སྐག་ / skag | Āśleṣā | 6 | Expanded serpent hood | water | earth | 10273; p. 317 |
 | 10 | མཆུ་ / mchu | Maghā | 6 | River | fire | fire | 10291; p. 318 |
 | 11 | གྲེ་ / gre | Pūrvaphalgunī | — | Human leg | fire | fire | 10309; p. 319 |
 | 12 | དབོ་ / dbo | Uttaraphalgunī | 2 | Throne | wind | fire | 10327; p. 319 |
 | 13 | མེ་བཞི་ / me bzhi | Hasta | 5 | Hand | wind | fire | 10345; p. 320 |
-| 14 | ནག་པ་ / nag pa | Citrā | — | Opening lost; lotus seed-head/fruit is a secondary-source lead | wind | fire | 10362; p. 320 |
+| 14 | ནག་པ་ / nag pa | Citrā | 1 | Heart of a lotus | wind | fire | 10362; p. 320 |
 | 15 | ས་རི་ / sa ri | Svātī | 1 | Jewel | wind | fire | 10382; p. 321 |
 | 16 | ས་ག་ / sa ga | Viśākhā | 4 | Goat head (ra mgo'i dbyibs); OCR misread ri mgo, corrected by the project owner | fire | earth | 10402; p. 322 |
 | 17 | ལྷ་མཚམས་ / lha mtshams | Anurādhā | 4 | Elephant (glang po; see translation note) | earth | iron | 10420; p. 322 |
@@ -64,8 +64,21 @@ A dash means the count is missing from the relevant OCR opening. Where a heading
 | 24 | མོན་དྲེ་ / mon dre | Dhaniṣṭhā | 4 | Bird | water | water | 10531; p. 326 |
 | 25 | མོན་གྲུ་ / mon gru | Śatabhiṣaj | — | Heap/bunch of flowers; also a person-like form in the opening | earth | water | 10544; p. 326 |
 | 26 | ཁྲུམས་སྟོད་ / khrums stod | Pūrvabhādrapadā | 2 | Cart | fire | water | 10561; p. 327 |
-| 27 | ཁྲུམས་སྨད་ / khrums smad | Uttarabhādrapadā | — | Opening lost; ear is a secondary-source lead | water | water | 10577; p. 327 |
+| 27 | ཁྲུམས་སྨད་ / khrums smad | Uttarabhādrapadā | 2 | Ear | water | water | 10577; p. 327 |
 | 28 | ནམ་གྲུ་ / nam gru | Revatī | 32 | Boat | water | water | 10594; p. 328 |
+
+### Four recovered openings
+
+On 17 December 2026 the following openings were checked against the supplied [Tibetan transcription of chapter 33](White%20Beryl%20Chapter%2033.docx) and its [verbatim extract](WHITE-BERYL-CH33-EXTRACT.json). Block numbers follow the [extraction notes](WHITE-BERYL-CH33-AUDIT.md). The printed pages are cross-references from the volume’s OCR. The page images remain unchecked.
+
+| Mansion | Page | Block | Opening line | Stars | Form |
+| --- | --- | --- | --- | --- | --- |
+| snar ma | 315 | 124 | སྣར་མ་སྐར་ལྔ་ཤིང་རྟའི་དབྱིབས། | 5 | Cart |
+| skag | 317 | 134 | སྐག་ནི་སྐར་དྲུག་གདེངས་ཀའི་དབྱིབས། | 6 | Expanded serpent hood |
+| nag pa | 320 | 144 | ནག་པ་སྐར་གཅིག་པད་སྙིང་དབྱིབས། | 1 | Heart of a lotus |
+| khrums smad | 327 | 170 | ཁྲུམས་སྨད་སྐར་གཉིས་རྣ་བའི་དབྱིབས། | 2 | Ear |
+
+For པད་སྙིང་ the working translation is “heart of a lotus”. The existing illustration interprets this as the central seed-head. The deity readings in blocks 144 (ལྷ་ནི་ཉི་མ་) and 170 (ལྷ་ནི་སྦྲུལ་གཟའ་) agree with the app’s separate interpretation data. The deity of snar ma remains unidentified.
 
 ### Local reading notes
 
@@ -73,7 +86,7 @@ A dash means the count is missing from the relevant OCR opening. Where a heading
 - **sa ga:** the OCR reads *ri mgo*. **Corrected by the project owner (29 September 2026):** རི་མགོའི་དབྱིབས། → ར་མགོའི་དབྱིབས།, *ra mgo'i dbyibs*, the shape of a goat's head. Four stars are legible.
 - **rgyal:** the OCR preserves only the fragment *ril ba'i dbyibs*. **Corrected by the project owner (29 September 2026):** the line reads རྒྱལ་ནི་སྐར་གསུམ་རིལ་བའི་དབྱིབ(ས)། — *rgyal ni skar gsum ril ba'i dbyibs*, “rgyal has three stars, a rounded form”. The count of three is therefore read, not secondary. The earlier “drop” is still not a source translation.
 - **mon gru:** *me tog phung*, a heap or bunch of flowers, is clear. The same opening also compares it with a person-like form; the syntax around that alternative is damaged. A floral sculpture is supported without resolving the alternative.
-- The lost opening motifs are **snar ma, skag, nag pa and khrums smad**. The [secondary Tibetan mansion table](https://de.wikipedia.org/wiki/Tibetische_Mondh%C3%A4user) supplies cart, serpent hood, lotus fruit and ear respectively. It also supplies the missing counts: 5, 6, 1 and 2; gre 2 and mon gru 2 (rgyal's 3 is now read, above). Keep these as secondary-supported values until the page images are checked. They can guide models with discreet provenance; do not label them directly verified from these OCR lines.
+- The [secondary Tibetan mansion table](https://de.wikipedia.org/wiki/Tibetische_Mondh%C3%A4user) still supplies the catalogue counts for gre and mon gru. Block 138 also reads གྲེ་ནི་སྐར་གཉིས་. Review it separately from the four recovered forms.
 
 These are specific transcription/image checks. They do not undermine the 28-member collection or the complete Tibetan sequence.
 
@@ -153,4 +166,4 @@ See the [revised plan](LUNAR-MANSIONS-PLAN.md) and [technical review](LUNAR-MANS
 
 U p. 191, lines 7268–7271 also confirms use of **1,620 mansion-time units** for the circuit. This does not mean a physical circle of 1,620 ordinary degrees. It need not appear in the initial layer's UI.
 
-Remaining checks are limited: recover damaged opening lines from printed pp. 315, 317, 319–320 and 326–327; inspect p. 322 for sa ga; consult actual illustrations before claiming historical star-node geometry or complete deity iconography. The principal content and model direction can proceed now.
+Compare the recovered lines with printed pp. 315, 317, 320 and 327 when available. Further checks concern gre, sa ga, mon gru and any historical illustrations of the stars or deities.

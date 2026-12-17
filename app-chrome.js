@@ -249,7 +249,7 @@
   };
   let previousFocus = null;
   const openHelp = () => {
-    if (help.open || intro.open) return;
+    if (help.open || intro.open || document.body.classList.contains('text-mode')) return;
     previousFocus = document.activeElement;
     document.querySelectorAll('.controls details, .app-language').forEach(menu => { menu.open = false; });
     const rows = [modeHelp[currentMode()],
@@ -356,6 +356,13 @@
     if (event.key === 'Escape' && language.open) { language.open = false; language.querySelector('summary').focus(); event.preventDefault(); return; }
     if (event.key === '?' && !event.target.closest('input, textarea, select, [contenteditable="true"]')) { event.preventDefault(); openHelp(); }
   }, true);
+  window.addEventListener('ws-reader-ready', () => {
+    ready = true;
+    clearTimeout(slowTimer);
+    window.removeEventListener('error', onRuntimeError);
+    window.removeEventListener('unhandledrejection', onRuntimeError);
+    if (intro.open) intro.close();
+  }, {once: true});
   window.addEventListener('ws-app-ready', finishLoading, {once: true});
   window.addEventListener('ws-app-error', failure, {once: true});
   window.addEventListener('error', onRuntimeError);

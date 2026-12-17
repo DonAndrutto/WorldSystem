@@ -13,7 +13,7 @@ assert.equal(PLACES.length,367);
 for(const p of PLACES) { assert.ok(Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)); new Intl.DateTimeFormat('en',{timeZone:p.zone}); }
 assert.equal(PLACES.find(p=>p.name.startsWith('El Paso,')).zone,'America/Denver');
 assert.equal(PLACES.find(p=>p.name.startsWith('Phoenix,')).zone,'America/Phoenix');
-assert.match(read('index.html'),/const q = searchText\(search.value\)/);
+assert.match(read('reader.js'),/const q = searchText\(search.value\)/);
 console.log('PASS: accent-insensitive Latin matching, Tibetan preserved, all 367 source cities and zones, deterministic generation.');
 
 const belgium = PLACES.filter(p=>p.name.endsWith(', Belgium'));
