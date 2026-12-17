@@ -2,6 +2,7 @@
 // with WORLDSYSTEM_PLAYWRIGHT pointing at Playwright. WORLDSYSTEM_CHANNEL
 // defaults to 'chrome'; WORLDSYSTEM_CHANNEL=chromium runs Playwright's own
 // Chromium where Chrome is not installed.
+// WORLDSYSTEM_BOARD_ONLY=1 runs just the keyboard/accessibility smoke test.
 //
 // Options → Game display: field names, field numbers, highlights, route
 // guides, move links. Each is its own switch; each acts on the board, the
@@ -25,6 +26,7 @@ const browser = await engines[engine].launch({headless:true, ...(engine === 'chr
 const LAYERS = ['names', 'numbers', 'highlights', 'guides', 'links'];
 const PREFS = {'ws-game-walkthrough-v1':'dismissed','ws-game-onboarded':'1','ws-game-view':'board','ws-game-pace':'instant','ws-index':'0','ws-sound':'0','ws-music':'0','ws-game-follow':'0','ws-motion':'0'};
 const SESSION = 'ws-game-session-v1';
+const boardOnly = process.env.WORLDSYSTEM_BOARD_ONLY === '1';
 let passed = 0;
 const done = name => { passed += 1; console.log('PASS', name); };
 
@@ -123,7 +125,7 @@ const until = async (page, fn, what, arg) => {
 const shot = async (page, name) => { if (output) await page.screenshot({path:output + '/display-' + engine + '-' + name + '.png', timeout:120000}); };
 const sculpted = page => until(page, () => { let n = 0; document.querySelector('three-d-stage')._scene.traverse(o => { if (/^rebirth_model_(77|93|100|101)$/.test(o.name) && o.isGroup && !o.userData.standIn) n++; }); return n === 4; }, 'the sculpted figures');
 
-try {
+async function displayLayers() {
   // ── the board: each layer alone ─────────────────────────────────────────────
   {
     const {context, page, errors} = await open();
@@ -289,41 +291,69 @@ try {
     assert.deepEqual(errors, []);
     await context.close(); done('kept across a change of view and of mode; the explorer is not the game');
   }
+}
 
-  // ── what stays: names for assistive technology, keyboard focus, the players ─
-  {
-    const {context, page, errors} = await open();
-    await enterGame(page);
-    await setAll(page, only());
-    const cell = page.locator('.bv-sq[data-square="93"]');
-    const snapshot = await cell.ariaSnapshot();
-    assert.match(snapshot, /gridcell "93 /, 'the cell is still named by its number…');
-    assert.match(snapshot, /Dharma|Body|Buddha|Great/i, '…and its name, with both hidden');
-    assert.equal(await cell.evaluate(el => el.getAttribute('title')), (await cell.evaluate(el => el.title)), 'its tooltip too');
+async function keyboardBoard() {
+  const prefs = boardOnly ? {'ws-game-display':JSON.stringify({v:1, off:LAYERS})} : {};
+  const {context, page, errors} = await open({prefs});
+  await enterGame(page);
+  await setAll(page, only());
+  const cell = page.locator('.bv-sq[data-square="93"]');
+  const snapshot = await cell.ariaSnapshot();
+  assert.match(snapshot, /gridcell "93 /, 'the cell is still named by its number…');
+  assert.match(snapshot, /Dharma|Body|Buddha|Great/i, '…and its name, with both hidden');
+  assert.equal(await cell.evaluate(el => el.getAttribute('title')), (await cell.evaluate(el => el.title)), 'its tooltip too');
+  if (!boardOnly) {
     const before = await page.locator('.bv-sq').evaluateAll(cells => cells.map(c => c.textContent.replace(/\s+/g, ' ').trim()));
     await setAll(page, ALL);
     const after = await page.locator('.bv-sq').evaluateAll(cells => cells.map(c => c.textContent.replace(/\s+/g, ' ').trim()));
     assert.deepEqual(before, after, 'every cell carries the same text with the layers off as with them on');
-    // keyboard: Tab arrives on a cell, and it is visibly focused with every layer off
     await setAll(page, only());
-    await page.locator('.bv-sq[data-square="94"]').focus();
-    await page.keyboard.press('Tab');
-    const focus = await page.evaluate(() => { const el = document.activeElement, s = getComputedStyle(el); return {square:el.dataset?.square, outline:s.outlineStyle, width:s.outlineWidth, matches:el.matches(':focus-visible')}; });
-    assert.equal(focus.square, '93', 'Tab moves along the board as before');
-    assert.deepEqual({outline:focus.outline, width:focus.width, visible:focus.matches}, {outline:'solid', width:'2px', visible:true}, 'with a focus ring');
-    await page.keyboard.press('Enter');
-    await page.locator('.sheet').waitFor({state:'visible'});
-    assert.match(await page.locator('.sheet h2').innerText(), /93/, 'and Enter opens the same entry');
-    await page.keyboard.press('Escape');
-    // the players and whose turn it is
-    assert.match(await page.locator('[data-game=throw]').innerText(), /Player 1/i);
-    assert.equal(await page.locator('.bv-who [data-player]').count(), 2);
-    assert.equal((await board(page)).heldFrame, true, 'where players stand is framed');
-    await shot(page, 'board-all-off');
-    assert.deepEqual(errors, []);
-    await context.close(); done('hidden names stay names, focus stays visible, players and turns are always shown');
   }
+  // One Tab stop for the whole board, visible even with every layer off.
+  const grid = page.locator('.board-view .bv-grid');
+  assert.equal(await grid.getByRole('row').count(), 13);
+  assert.equal(await grid.getByRole('gridcell').count(), 104);
+  assert.equal(await grid.locator('[tabindex="0"]').getAttribute('data-square'), '24');
+  await page.locator('[data-game=throw]').focus();
+  await page.keyboard.press('Tab');
+  const focusedSquare = () => page.evaluate(() => document.activeElement.dataset.square);
+  assert.equal(await focusedSquare(), '24');
+  await page.keyboard.press('Tab');
+  assert.equal(await grid.evaluate(grid => grid.contains(document.activeElement)), false);
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await focusedSquare(), '24');
+  await page.keyboard.press('Control+Home');
+  assert.equal(await focusedSquare(), '104');
+  await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  const focus = await page.evaluate(() => { const el = document.activeElement, s = getComputedStyle(el); return {square:el.dataset?.square, outline:s.outlineStyle, width:s.outlineWidth, matches:el.matches(':focus-visible')}; });
+  assert.equal(focus.square, '93', 'ArrowRight follows the visible order');
+  assert.equal(await grid.locator('[aria-selected=true]').getAttribute('data-square'), '24');
+  assert.deepEqual({outline:focus.outline, width:focus.width, visible:focus.matches}, {outline:'solid', width:'2px', visible:true}, 'with a focus ring');
+  await page.keyboard.press('Enter');
+  await page.locator('.sheet').waitFor({state:'visible'});
+  assert.match(await page.locator('.sheet h2').innerText(), /93/, 'and Enter opens the same entry');
+  assert.ok(await page.locator('.sheet h2').evaluate(title => title === document.activeElement));
+  await page.keyboard.press('Escape');
+  assert.equal(await focusedSquare(), '93', 'closing the entry keeps focus on its square');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await focusedSquare(), '85');
+  await page.keyboard.press('Space');
+  await page.locator('.sheet').waitFor({state:'visible'});
+  assert.match(await page.locator('.sheet h2').innerText(), /85/);
+  await page.keyboard.press('Escape');
+  assert.equal(await grid.locator('[tabindex="0"]').getAttribute('data-square'), '85');
+  // the players and whose turn it is
+  assert.match(await page.locator('[data-game=throw]').innerText(), /Player 1/i);
+  assert.equal(await page.locator('.bv-who [data-player]').count(), 2);
+  assert.equal((await board(page)).heldFrame, true, 'where players stand is framed');
+  await shot(page, 'board-all-off');
+  assert.deepEqual(errors, []);
+  await context.close(); done('hidden names stay names, focus stays visible, players and turns are always shown');
+}
 
+async function displaySettingsAndPlay() {
   // ── the other settings are other settings ───────────────────────────────────
   {
     const {context, page, errors} = await open({language:'pl'});
@@ -449,5 +479,11 @@ try {
     assert.deepEqual(errors, []);
     await context.close(); done('a saved game restores, and reaches and restores Nirvana, with every layer off');
   }
+}
+
+try {
+  if (!boardOnly) await displayLayers();
+  await keyboardBoard();
+  if (!boardOnly) await displaySettingsAndPlay();
   console.log('game display:', passed, 'scenarios passed in', engine);
 } finally { await browser.close(); }

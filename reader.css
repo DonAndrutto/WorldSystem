@@ -1,0 +1,48 @@
+/* Reading with no 3D context. Reserve space for the normal header, and
+   use the remaining height for a single readable column, even on a phone. */
+.text-mode three-d-stage, .text-mode .compass, .text-mode .underwater,
+.text-mode .bv-sky, .text-mode [data-help-open] { display: none; }
+.text-mode .overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: var(--header-clearance) calc(10px + var(--sa-r)) calc(10px + var(--sa-b)) calc(10px + var(--sa-l));
+  box-sizing: border-box;
+}
+.text-mode .overlay > .controls, .text-mode .overlay > .glnote,
+.text-mode .overlay > .panel-dock {
+  position: static;
+  inset: auto;
+  transform: none;
+  width: min(100%, 46rem);
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+.text-mode .overlay > .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.text-mode .controls > .btn {
+  text-transform: none;
+  white-space: normal;
+  height: auto;
+  padding: 5px;
+  letter-spacing: 0;
+}
+.text-mode .overlay > .glnote { padding: 4px 12px; font-size: 15px; }
+.text-mode .glnote button { white-space: nowrap; flex: none; }
+.text-mode .overlay > .panel-dock { flex: 1 1 0; min-height: 0; }
+.text-mode .panel-dock > .card { flex: 1 1 auto; height: 100%; max-height: 100%; }
+.text-mode .panel-dock .sheet-scroll { flex: 1; overflow: auto; }
+.text-mode .sheet-scroll, .text-mode .index .head { padding: 1rem clamp(14px, 4vw, 36px); }
+.text-mode .sheet .body, .text-mode .sheet dd, .text-mode .index .row .n { font-size: 17px; }
+.text-mode .index .row { min-height: 40px; align-items: center; }
+.text-mode .index .row .k { white-space: normal; max-width: 15ch; }
+.text-mode .reader-verse summary { color: var(--accent); cursor: pointer; padding: 10px 0; }
+.text-mode .reader-verse .vl { padding-left: 0; }
+.text-mode .reader-verse .vl :is(.tib,.en) { font-size: 16px; }
+.text-mode .reader-verse .vl .ph { font-size: 14px; }
+@media (max-height: 480px) {
+  .text-mode .overlay { gap: 3px; }
+  .text-mode .overlay > .glnote { order: 2; font-size: 13px; }
+  .text-mode .index .head { position: static; padding: 6px 12px; }
+}

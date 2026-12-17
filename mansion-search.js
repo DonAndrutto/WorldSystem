@@ -12,6 +12,6 @@ const SPELLINGS = [
 ];
 export function mansionSearchText(m) {
   return searchText([m.sanskrit,m.wylie,m.tibetan,SPELLINGS[m.order-1],
-    ...m.aliases.flatMap(a=>[a.wylie,a.tibetan]),
+    ...m.aliases.flatMap(a=>[a.wylie,a.tibetan]),m.form.source,m.form.opening,
     'nakshatra naksatra nakṣatra lunar mansion rgyu skar rezydencja stacja dom księżycowy nakszatra',m.form.en].join(' '));
 }

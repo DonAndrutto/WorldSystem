@@ -11,7 +11,7 @@ const dom=new JSDOM('<section></section>'),doc=dom.window.document;
 const ui=createMansionUI({doc,panel:doc.querySelector('section')});
 const input=doc.querySelector('#mansion-search');
 for(const m of MANSIONS){
- for(const term of [m.sanskrit,m.tibetan,m.wylie]){
+ for(const term of [m.sanskrit,m.tibetan,m.wylie,m.form.source,m.form.opening].filter(Boolean)){
   assert.ok(mansionSearchText(m).includes(searchText(term)));
   input.value=searchText(term);input.dispatchEvent(new dom.window.Event('input'));
   assert.equal(doc.querySelector(`[data-id="${m.id}"]`).hidden,false);

@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const pw=require(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
 const kind=process.env.WORLDSYSTEM_BROWSER || 'chromium';
-const browser=await pw[kind].launch({headless:true,...(kind==='chromium'?{channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}: {})});
+const browser=await pw[kind].launch({headless:true,...(kind==='chromium'?{channel:process.env.WORLDSYSTEM_CHANNEL||'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}: {})});
 const url=process.env.WORLDSYSTEM_URL || 'http://127.0.0.1:4174/';
 try {
  for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:820,height:1180}].filter(v=>!process.env.WORLDSYSTEM_WIDTH || v.width===Number(process.env.WORLDSYSTEM_WIDTH))) {
@@ -18,13 +18,36 @@ try {
   await page.locator('.app-intro').waitFor({state:'hidden'});
   const mode=async id=>{await page.locator('[data-menu=mode] > summary').click();await page.locator('[data-mode='+id+']').click();};
   assert.equal(await page.locator('[data-language-flag]').textContent(),'🇬🇧');
+  // Both script failures must leave an intact English app with a working retry.
+  const retry=page.locator('[data-locale-retry]');
+  await page.route('**/locales/pl.js',route=>route.abort(),{times:1});
   await page.locator('.app-language > summary').click();await page.locator('.app-language [data-ui-lang=pl]').click();
+  await retry.waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-language-flag]').textContent(),'🇬🇧');
+  await page.route('**/locales/pl-texts.js',route=>route.abort(),{times:1});
+  await retry.click();
+  await retry.waitFor({state:'visible'});
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  assert.equal(await page.locator('.app-help-label').textContent(),'Help');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ws-language')),'en');
+  await retry.click();
+  await page.waitForFunction(()=>window.WorldSystemLocale.language==='pl');
   assert.equal(await page.locator('[data-language-flag]').textContent(),'🇵🇱');
   await page.reload({waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>window.WorldSystemReady,{},{timeout:90000});await page.locator('.app-intro').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.WorldSystemLocale.language==='pl');
   assert.equal(await page.locator('[data-language-flag]').textContent(),'🇵🇱');
-  await page.locator('.app-language > summary').click();await page.locator('.app-language [data-ui-lang=en]').click();
-  console.log(viewport.width, 'language flags passed');
+  assert.equal(await page.locator('.app-help-label').textContent(),'Pomoc');
   await mode('astrology');
+  await page.locator('#jy-date').fill('2000-07-01');
+  const dateField=await page.locator('#jy-date').elementHandle();
+  await page.locator('.app-language > summary').click();await page.locator('.app-language [data-ui-lang=en]').click();
+  await page.waitForFunction(()=>window.WorldSystemLocale.language==='en');
+  assert.equal(await dateField.evaluate(el=>el.isConnected&&el.value),'2000-07-01','no reload or lost inputs');
+  assert.equal(await page.locator('.app-help-label').textContent(),'Help');
+  assert.equal(await page.locator('[data-language-flag]').textContent(),'🇬🇧');
+  assert.deepEqual(errors,[]);
+  console.log(viewport.width, 'language recovery, flags and in-place switching passed');
+  if(process.env.WORLDSYSTEM_LANGUAGE_ONLY) { await context.close(); continue; }
   const time=page.locator('#jy-time');assert.equal(await time.inputValue(),'00:00:00');
   await page.locator('#jy-hour').selectOption('13');
   assert.equal(await time.inputValue(),'13:00:00', 'choosing only the hour keeps minutes and seconds zero');

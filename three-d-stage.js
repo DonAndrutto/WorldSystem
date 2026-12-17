@@ -117,6 +117,9 @@
         this._readyResolve = resolve;
         this._readyReject = reject;
       });
+      // WebGL can fail before the application module finishes downloading.
+      // Keep the rejection for the consumer without an early unhandled event.
+      this.ready.catch(() => {});
     }
 
     connectedCallback() {

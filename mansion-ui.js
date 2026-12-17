@@ -15,7 +15,7 @@ import { mansionSearchText } from './mansion-search.js';
  * page, so both are read back at start; Polish is applied in place and
  * leaves them untouched. Closing a panel does not clear the selection.
  */
-import { MANSIONS, MANSION_BY_ID, RULERS, DIRECTIONS, CATALOGUE_SOURCE } from './lunar-mansions.js';
+import { MANSIONS, MANSION_BY_ID, RULERS, DIRECTIONS, evidenceLine } from './lunar-mansions.js';
 
 import { createInterpretation } from './interpretation-ui.js';
 
@@ -34,23 +34,18 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&
 export function associations(m) {
   const r = RULERS[m.ruler];
   const rows = [
-    ['Form in the text', '<span>' + esc(m.form.en) + '</span>' + (m.form.source ? ' <span class="bo" lang="bo">' + m.form.source + '</span>' : '')],
-    ['Stars', m.stars.readable !== null ? String(m.stars.readable) : 'Not legible in the OCR']
+    ['Shape', '<span>' + esc(m.form.en) + '</span>' + (m.form.opening ? '' : ' <span class="bo" lang="bo">' + esc(m.form.source) + '</span>')],
+    ['Stars', m.stars.readable !== null ? String(m.stars.readable) : m.stars.secondary + ' <span>(secondary table)</span>']
   ];
-  if (m.stars.secondary !== null) rows.push(['Stars, secondary table', String(m.stars.secondary)]);
   rows.push(
-    ['Element, four-element list', cap(m.fourElement)],
-    ['Element, five-element list', cap(m.fiveElement)],
+    ['Four-element system', cap(m.fourElement)],
+    ['Five-element system', cap(m.fiveElement)],
     ['Elemental direction', DIRECTIONS[m.direction].en],
-    ['Planetary ruler (White Beryl)', '<span>' + r.en + '</span> <span class="wy" data-no-localize>(' + r.wylie + ')</span>'],
-    ['Deity named in the passage', m.deity
+    ['Planetary ruler', '<span>' + r.en + '</span> <span class="wy" data-no-localize>(' + r.wylie + ')</span>'],
+    ['Associated deity', m.deity
       ? (m.deity.gloss ? '<span>' + esc(m.deity.gloss) + '</span> ' : '') + '<span class="wy" data-no-localize>(' + esc(m.deity.wylie) + ')</span>'
         + (m.deity.status !== 'clear' ? ' <span>' + (m.deity.status === 'damaged' ? 'damaged reading' : 'uncertain reading') + '</span>' : '')
-      : 'Not preserved: the opening is lost in the OCR'],
-    ['Evidence', '<span>White Beryl, lower volume</span>, <span>p. ' + m.source.page + ', line ' + m.source.line + '</span>'],
-    ['Source status', m.provenance === 'secondary'
-      ? 'Secondary source: the form follows the secondary Tibetan table'
-      : 'Read in the White Beryl OCR']
+      : 'Unidentified']
   );
   return rows;
 }
@@ -82,20 +77,18 @@ export function createMansionUI({ doc = document, panel, menu } = {}) {
       <h2 id="lm-title">28 Lunar Mansions</h2>
       <label class="lm-search" for="mansion-search">Search all 28 nakshatras<input id="mansion-search" type="search" placeholder="Sanskrit or Tibetan name…"></label>
       <p class="lm-search-empty" role="status" hidden>No matching nakshatras.</p>
-      <p class="lm-lede">After Desi Sangye Gyatso’s <i>White Beryl</i> (Phug tradition), read with Mipham’s separately attributed notes.</p>
+      <p class="lm-lede">Follow the Moon through its twenty-eight stations. Select a mansion to see its shape and explore its traditional associations.</p>
       <div class="lm-acts">
         <button class="btn" type="button" data-lm="layer" aria-pressed="false">Show in the world</button>
         <button class="btn" type="button" data-lm="tour">Tour the 28</button>
         <button class="btn" type="button" data-lm="return" hidden>Return to previous view</button>
         <button class="btn" type="button" data-lm="clear" hidden>Clear selection</button>
       </div>
-      <p class="lm-note">In the world the 28 stand in equal places on a ring, grouped by White Beryl’s elemental directions: six to each cardinal direction, one to each intermediate one. The arrangement is illustrative and does not show astronomical positions.</p>
-      <p class="lm-note">Four forms follow a secondary source because their opening lines are lost in the supplied text. They are marked “Secondary source” here and drawn inside a dashed ring in the world.</p>
-      <details class="lm-about"><summary>About the count and the sources</summary>
-        <p>White Beryl gives the lunar mansions as twenty-eight. Because gro bzhin and byi bzhin share one allotment, the count is twenty-seven when the two are combined (${esc(CATALOGUE_SOURCE.count.split(':')[0])}).</p>
-        <p>Forms, star counts and deities are read from each mansion’s passage in chapter 33 of the lower volume (printed pp. 313–328). The two element lists are ${esc(CATALOGUE_SOURCE.elements)}; the directions ${esc(CATALOGUE_SOURCE.directions)}; the rulers ${esc(CATALOGUE_SOURCE.rulers)}. English renderings are working translations.</p>
-        <p>Mipham’s <i>Notes on Elemental Astrology, Clarifying the Essence</i> (nag rtsis brjed byang snying po gsal ba), appended to the lower volume, clarifies difficult points in the Phug-tradition White Beryl and also enumerates twenty-eight. It supplies no alternative set of forms, and is cited as his own work.</p>
-        <p>Readings still awaiting the page images: the lost openings of snar ma, skag, nag pa and khrums smad. The readings of sa ga (ra mgo, goat head) and rgyal (three stars, a rounded form) are the project owner’s corrections of the OCR. The drawings are modern interpretations of the textual forms; the star nodes give counts, not positions, and no deity is portrayed.</p>
+      <details class="lm-about"><summary>How to read the ring</summary>
+        <p>The ring groups the mansions by direction. Six face each cardinal direction and one faces each intermediate direction. The gold dots count the stars. Their positions are illustrative.</p>
+        <p>Two neighbours, gro bzhin and byi bzhin, share a station in the count of twenty-seven. The Indian calculator below divides the zodiac into twenty-seven equal sectors.</p>
+        <p>Desi Sangye Gyatso’s White Beryl, chapter 33, describes the twenty-eight mansions. Mipham’s notes on elemental astrology also count twenty-eight.</p>
+        <p>The opening lines for snar ma, skag, nag pa and khrums smad come from the Tibetan transcription. Comparison with the printed pages is still pending.</p>
       </details>
       <p class="lm-warn" role="alert" hidden></p>
       <p class="lm-status vh" role="status" aria-live="polite"></p>
@@ -112,7 +105,6 @@ export function createMansionUI({ doc = document, panel, menu } = {}) {
     li.className = 'lm-item';
     li.dataset.id = m.id;
     li.dataset.search = mansionSearchText(m);
-    const secondary = m.provenance === 'secondary';
     const alias = m.aliases.length ? ' <span class="lm-alias">also ' + m.aliases.map((a) => esc(a.wylie)).join(', ') + '</span>' : '';
     li.innerHTML = `
       <h4 class="lm-h"><button type="button" class="lm-open" data-lm-open="${m.id}">
@@ -121,10 +113,14 @@ export function createMansionUI({ doc = document, panel, menu } = {}) {
         <span class="sa" lang="sa-Latn">${esc(m.sanskrit)}</span>
         <span class="wy">${esc(m.wylie)}</span></span>
       </button></h4>
-      <p class="lm-form">${esc(m.form.en)}${secondary ? ' <span class="lm-prov">Secondary source</span>' : ''}${alias}</p>
-      <details class="lm-more"${wide ? ' open' : ''}><summary>Associations and source</summary>
+      <p class="lm-form">${m.form.opening
+        ? '<span class="bo lm-opening" lang="bo" data-no-localize>' + esc(m.form.opening) + '</span><span>' + esc(m.form.translation) + '</span>'
+        : esc(m.form.en)}${alias}</p>
+      <details class="lm-more"${wide ? ' open' : ''}><summary>Associations</summary>
         <dl>${associations(m).map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('')}</dl>
-        ${readingNotes(m).map((n) => '<p class="lm-reading">' + esc(n) + '</p>').join('')}
+        <details class="lm-sources"><summary>Reading notes</summary>
+          ${[evidenceLine(m), ...readingNotes(m)].map((n) => '<p class="lm-reading">' + esc(n) + '</p>').join('')}
+        </details>
         <button class="btn" type="button" data-lm-show="${m.id}" hidden>Show in world</button>
       </details>`;
     li.append(createInterpretation({ doc, id: m.id }));

@@ -1,28 +1,11 @@
-// Optional Chrome verification. Serve the repo, then run with the same
+// Chromium verification. Serve the repo, then run with the same
 // WORLDSYSTEM_URL and WORLDSYSTEM_PLAYWRIGHT options as browser-ui.mjs.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {instrumentWebAudio} from './fixtures/web-audio.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT||'playwright');
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch({channel:process.env.WORLDSYSTEM_CHANNEL||'chrome',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const url=process.env.WORLDSYSTEM_URL||'http://127.0.0.1:4174/';
-const instrumentWebAudio=()=>{
-  const NativeAC=window.AudioContext||window.webkitAudioContext;
-  window.__audio={contexts:[],oscillators:0,suspends:0,resumes:0};
-  const wrap=function(...args){
-    const ctx=new NativeAC(...args);
-    window.__audio.contexts.push(ctx);
-    const origOsc=ctx.createOscillator.bind(ctx);
-    ctx.createOscillator=()=>{window.__audio.oscillators++;return origOsc();};
-    const origSuspend=ctx.suspend.bind(ctx);
-    ctx.suspend=()=>{window.__audio.suspends++;return origSuspend();};
-    const origResume=ctx.resume.bind(ctx);
-    ctx.resume=()=>{window.__audio.resumes++;return origResume();};
-    return ctx;
-  };
-  wrap.prototype=NativeAC.prototype;
-  window.AudioContext=wrap;
-  if(window.webkitAudioContext)window.webkitAudioContext=wrap;
-};
 try {
   for(const viewport of [{width:1440,height:1000},{width:390,height:844}]) {
     const context=await browser.newContext({viewport,serviceWorkers:'block'});
@@ -44,38 +27,40 @@ try {
     };
     const mode=async(name)=>{await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode='+name+']').click();};
     const options=async()=>{if(!await page.locator('[data-menu=options]').evaluate(e=>e.open))await page.locator('[data-menu=options]>summary').click();};
-    const synthRunning=async()=>page.waitForFunction(()=>window.__audio.contexts.some(c=>c.state==='running') && window.__audio.oscillators>0);
+    const synthRunning=async()=>page.waitForFunction(()=>window.__audio.music.some(c=>c.ctx.state==='running') && window.__audio.notes>0);
     await page.goto(url);await ready();
     assert.equal(await page.locator('#g-music').isChecked(),true);
     await page.keyboard.press('Shift');   // first gesture unlocks Web Audio synthesis
     await synthRunning();
-    const oscAfterExplore=await page.evaluate(()=>window.__audio.oscillators);
+    const oscAfterExplore=await page.evaluate(()=>window.__audio.notes);
     await mode('wheel');
-    await page.waitForFunction(n=>window.__audio.oscillators>n,oscAfterExplore);
-    const oscAfterWheel=await page.evaluate(()=>window.__audio.oscillators);
+    await page.waitForFunction(n=>window.__audio.notes>n,oscAfterExplore);
+    const oscAfterWheel=await page.evaluate(()=>window.__audio.notes);
     await mode('game');
-    await page.waitForFunction(n=>window.__audio.oscillators>n,oscAfterWheel);
+    await page.waitForFunction(n=>window.__audio.notes>n,oscAfterWheel);
     await options();await page.locator('#g-music').uncheck();
     assert.equal(await page.evaluate(()=>localStorage.getItem('ws-music')),'0');
     assert.equal(await page.locator('#g-sound').isChecked(),true,'Music mute leaves square effects enabled');
-    const oscWhenMuted=await page.evaluate(()=>window.__audio.oscillators);
-    await page.waitForTimeout(450);
-    assert.equal(await page.evaluate(()=>window.__audio.oscillators),oscWhenMuted,'Muted music stops scheduling new oscillators');
+    // Stop only after the 800 ms fade. Effects remain live in their own context.
+    await page.waitForFunction(()=>window.__audio.volume<.01);
+    const oscWhenMuted=await page.evaluate(()=>window.__audio.notes);
+    await page.waitForTimeout(1000);
+    assert.equal(await page.evaluate(()=>window.__audio.notes),oscWhenMuted,'Muted music stops scheduling new oscillators');
     await page.reload();await ready();
     assert.equal(await page.locator('#g-music').isChecked(),false,'Explicit mute survives reload');
     await mode('game');
     await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(()=>window.__audio.oscillators),0,'Muted Game does not start synthesis');
+    assert.equal(await page.evaluate(()=>window.__audio.music.length),0,'Muted Game does not start synthesis');
     await options();await page.locator('#g-music').check();await synthRunning();
     // Exercise visibility lifecycle deterministically in headless Chrome.
-    const oscBeforeHide=await page.evaluate(()=>window.__audio.oscillators);
+    const oscBeforeHide=await page.evaluate(()=>window.__audio.notes);
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
     await page.waitForTimeout(350);
-    const oscWhileHidden=await page.evaluate(()=>window.__audio.oscillators);
+    const oscWhileHidden=await page.evaluate(()=>window.__audio.notes);
     await page.waitForTimeout(350);
-    assert.equal(await page.evaluate(()=>window.__audio.oscillators),oscWhileHidden,'Hidden tab halts synthesis scheduling');
+    assert.equal(await page.evaluate(()=>window.__audio.notes),oscWhileHidden,'Hidden tab halts synthesis scheduling');
     await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
-    await page.waitForFunction(n=>window.__audio.oscillators>n,Math.max(oscBeforeHide,oscWhileHidden));
+    await page.waitForFunction(n=>window.__audio.notes>n,Math.max(oscBeforeHide,oscWhileHidden));
     await mode('astrology');
     assert.equal(await page.locator('[data-mode=astrology]').getAttribute('aria-pressed'),'true');
     await page.locator('.jy-panel').waitFor({state:'visible'});
@@ -127,14 +112,11 @@ try {
   await context.addInitScript(instrumentWebAudio);
   const page=await context.newPage();
   await page.goto(url);await page.waitForFunction(()=>window.WorldSystemReady);
-  await page.evaluate(async()=>{
-    await navigator.serviceWorker.ready;
-    if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
-  });
+  await page.waitForFunction(()=>navigator.serviceWorker.controller,undefined,{timeout:90000});
   await context.setOffline(true);await page.reload();
   await page.waitForFunction(()=>window.WorldSystemReady);await page.locator('.app-intro').waitFor({state:'hidden'});
   await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode=game]').click();
-  await page.waitForFunction(()=>window.__audio.contexts.some(c=>c.state==='running') && window.__audio.oscillators>0);
+  await page.waitForFunction(()=>window.__audio.music.some(c=>c.ctx.state==='running') && window.__audio.notes>0);
   console.log('PASS installed offline scene and live Web Audio soundtrack synthesis');
   await context.close();
 } finally {await browser.close();}

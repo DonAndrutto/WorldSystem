@@ -133,13 +133,21 @@ the game's rail is three short rows in every arrangement: the die and the throw,
 then what is shown and the two things the game keeps folded, then whatever the
 turn has to say. The throw itself is gold wherever it stands.
 
+### Reading without WebGL
+
+If the renderer or 3D library cannot start, the app opens its searchable index.
+The same catalogue and entry panels serve both views, including the full game
+stories, the offering verse, all 28 lunar mansions and the calculator. Switching
+language or enlarging the type works here too. **Retry 3D** reloads the app.
+The reader leaves saved games untouched.
+
 ### With no network
 
 It works offline. Everything the page draws with is in this repository, the
 library among it, and the service worker in `sw.js` puts the whole of it by on
 the first visit: the page, its modules, three.js, the two typefaces, the three
 offering sheets, the board's four painted fields and the wheel of life in its
-layers. About a hundred and fifty files, 23 MB, fetched once (`node tests/offline.mjs` says exactly how many). From the second visit on, the network is never asked for any
+layers. The offline cache holds about 10 MiB of assets. Run `node tests/offline.mjs` for the current count and size. From the second visit on, the network is never asked for any
 of them — only ever whether there is a newer world.
 
 So: open it once with a connection, add it to the home screen, turn the network
@@ -623,10 +631,9 @@ selection are remembered on the device, and the index works without WebGL.
 
 Each entry keeps the textual form, the readable star count, the four-element
 and five-element assignments, the elemental direction, White Beryl's planetary
-ruler and the deity the passage names as separate facts, with the line and page
-of the supplied OCR. The four forms whose opening lines are lost (snar ma, skag,
-nag pa, khrums smad) follow a secondary table, and say so in words and with a
-dashed ring. The audit behind all of it is `docs/WHITE-BERYL-LUNAR-MANSIONS.md`.
+ruler and the deity the passage names as separate facts. The entries for
+snar ma, skag, nag pa and khrums smad include their [Tibetan opening lines](docs/WHITE-BERYL-LUNAR-MANSIONS.md#four-recovered-openings)
+with English or Polish translations. **Reading notes** gives the source for each entry.
 
 The astrology time picker uses separate 24-hour hour, minute and second selectors,
 starting at `00:00:00`. Selecting hour `13` is sufficient for `13:00:00`;
@@ -929,16 +936,16 @@ A passing result does not establish actual WebGL appearance or device usability.
 The presentation checks visit all 338 stops at desktop, phone and landscape
 dimensions and verify restored motion preferences and unchanged game state.
 
-An optional Chrome suite checks rendered controls, tour playback, language,
-reduced motion, the Throw button, recitation Numbers and modal focus:
+Run the release checks against the staged app in Chromium. Additional
+visual suites cover tours, layout, reduced motion and physical controls.
 
 ```sh
 npm ci
 npx playwright install chromium
-# Self-hosted offline upgrade test; no separate server or GPU needed:
+# Each of these starts its own local server.
 npm run test:upgrade
-# Existing visual suites use the server below. Use WORLDSYSTEM_CHANNEL=chromium
-# for suites supporting it when Google Chrome is not installed.
+npm run test:browser
+# For individual visual suites, start a separate local server.
 python3 -m http.server 4174
 # In another terminal (Google Chrome installed):
 WORLDSYSTEM_URL=http://127.0.0.1:4174 node tests/browser-ui.mjs
@@ -1019,10 +1026,10 @@ when rebuilding raster artwork or the wheel relief):
 The last one is the one that is easy to forget. `node tests/offline.mjs` fails
 if `sw.js` is behind the tree, which is the whole reason it exists.
 
-`Application checks` now runs all Node suites and the Chromium offline-upgrade
-test on pull requests and pushes to `main`. It checks the committed worker;
-it deliberately does not regenerate it and conceal a stale release. Before
-committing a runtime change, run `npm run build:offline`, then `npm test`.
+`Application checks` runs the Node suites, the Chromium offline-upgrade test
+and selected browser suites on pull requests and pushes to `main` or `codex/**`.
+It checks the committed worker. Before committing a runtime change, run
+`npm run build:offline`, then `npm test`.
 The lockfile pins development dependencies; the deployed app still uses local
 vendored libraries and needs no npm install to run.
 
@@ -1032,10 +1039,11 @@ assets after reload, retained saves/preferences, pending-die recovery and
 offline access to Polish, artwork and lazy sculpture assets. It does not
 establish full-app rendering, Safari or physical iPhone behaviour.
 
-To enforce these checks, repository settings must require the `Application
-checks` status before merging into `main`. The existing Pages publisher is
-independent: adding this workflow alone does not prevent direct pushes or a
-Pages deployment after a failed check. See [the prioritized repair plan](docs/RELIABILITY-PLAN.md).
+The main workflow publishes the tested files only after all checks pass.
+To enforce this gate, select **GitHub Actions** as the Pages source and
+disable branch publishing. See [deployment and verification](docs/DEPLOYMENT.md)
+for the one-time setup and [the prioritized repair plan](docs/RELIABILITY-PLAN.md)
+for the broader device testing plan.
 
 To rebuild the icon assets, install Sharp as an additional development dependency
 (`npm install --no-save --package-lock=false three@0.184.0 jsdom@26 sharp`) and run

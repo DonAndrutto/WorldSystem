@@ -131,45 +131,34 @@ of White Beryl. They were drawn for this project on 29 September 2026 as small
 SVG line drawings, written in `scripts/build-mansion-glyphs.cjs`; the drawings'
 SVG sources are kept in `assets/mansions/src/` and are not served. No image
 generator, photograph, manuscript, thangka or printed illustration was copied or
-traced. Twenty-four glyphs draw forms read in the mansion's own passage (L pp.
-313–328); the four marked **secondary** below are secondary-table placeholders
-whose primary openings are lost in the supplied OCR. Their rings remain dashed
-and their primary star counts remain unreadable. The translations are recorded
-in [the audit](docs/WHITE-BERYL-LUNAR-MANSIONS.md). The drawings are contemporary
-interpretations of textual descriptions, not reconstructions of any historical
-witness's picture.
-
-Promoting a placeholder requires an owner-supplied page image or faithful
-transcription attached or linked in the promotion PR, identifying the printed
-page and showing the opening's Tibetan form phrase and any readable star count.
-The existing secondary form is not confirmation of the primary opening. See
-[the pending page checks](docs/LUNAR-MANSIONS-STATUS.md#source-image-checks-still-needed).
+traced. All 28 glyphs now follow forms attested in the Tibetan text. Four
+[recovered opening lines](docs/WHITE-BERYL-LUNAR-MANSIONS.md#four-recovered-openings)
+in the supplied chapter 33 transcription establish the forms and star counts
+of snar ma, skag, nag pa and khrums smad. The page images remain unchecked.
+The drawings are contemporary interpretations of textual descriptions.
 
 One hand for the set: a single ink line of one weight (#2b2a40), one gold fill
 (#e3bf66) and a paler gold, on a soft ivory halo that keeps the glyph legible over
-the day sky and the night sky. The ring round each glyph is solid where the form
-is read in the supplied OCR and **dashed where it follows the secondary table**,
-so provenance shows without colour. Gold nodes along the foot of the ring give
-the star count **only where the OCR makes it legible**; they are a count, not the
-stars' arrangement, which the text does not give. Nam gru's thirty-two go round
-the ring.
+the day sky and the night sky. Each glyph has a solid ring. Gold nodes along
+the foot of the ring give the star count where the catalogue records it from
+the text. Their arrangement is illustrative. Nam gru's thirty-two go round the ring.
 
 | Glyph | Follows | Interpretive choices |
 | --- | --- | --- |
 | tha skar | “horse head and neck” | Profile, mane as short strokes. |
 | bra nye | “vulva / female genital form” | Kept to a plain almond with a single line: symbolic and restrained. |
 | smin drug | “razor” | An open razor, blade and handle. |
-| snar ma | cart — **secondary** | An ox-cart with solid wheels, pole and yoke. The opening line is lost in the OCR. |
+| snar ma | *shing rta*, cart | An ox-cart with solid wheels, pole and yoke. Five stars. |
 | mgo | “deer head” | Frontal, with antlers. |
 | lag | “point, round spot (thig le)” | A disc inside a thin ring. |
 | nabs so | “throne leg” | A turned, footed leg. |
 | rgyal | *rgyal ni skar gsum ril ba'i dbyibs*, “three stars, a rounded form” (owner's correction of the OCR) | A plain round form with a shadow and three star nodes; no drop shape is claimed. |
-| skag | expanded serpent hood — **secondary** | A hooded serpent with forked tongue and coils. |
+| skag | *gdengs ka*, expanded serpent hood | A hooded serpent with forked tongue and coils. Six stars. |
 | mchu | “like a river” | A winding band with a current line. |
 | gre | “like a human leg” | A leg in profile. |
 | dbo | “throne” | A throne with back, seat and legs. |
 | me bzhi | “hand” | An open hand. |
-| nag pa | lotus seed-head — **secondary** | A lotus pod with seeds on its face. |
+| nag pa | *pad snying*, heart of a lotus | A lotus pod with seeds on its face. One star. |
 | sa ri | “jewel” | A faceted gem. |
 | sa ga | *ra mgo'i dbyibs*, goat head (owner's correction of the OCR's *ri mgo*) | A goat head: long face, curved horns, beard. |
 | lha mtshams | *glang po*, elephant | A whole elephant in profile, kept distinct from byi bzhin's ox head. |
@@ -181,8 +170,8 @@ the ring.
 | byi bzhin | *glang mgo*, ox head | Frontal, broad muzzle, wide horns. |
 | mon dre | “like a bird” | A perched bird. |
 | mon gru | “heap of flowers” | Six blossoms piled on a line; the damaged person-like alternative is not drawn. |
-| khrums stod | “cart” | A chariot on one spoked wheel, to stand apart from snar ma's secondary cart. |
-| khrums smad | ear — **secondary** | A human ear. |
+| khrums stod | “cart” | A chariot on one spoked wheel, to stand apart from snar ma's ox-cart. |
+| khrums smad | *rna ba*, ear | A human ear. Two stars. |
 | nam gru | “boat”, 32 stars | A boat with a sail over water. |
 
 No deity is portrayed: the passages name deities but prescribe no bodies,
@@ -191,7 +180,7 @@ ornament are artistic treatment; the textual form and the star count are the
 source data.
 
 `node scripts/build-mansion-glyphs.cjs` renders each drawing to 256 × 256 pixels,
-quantises it to a 256-colour palette and stores it as lossless WebP: 148 KB for
+quantises it to a 256-colour palette and stores it as lossless WebP, around 149 KiB for
 all 28. The same set was compared as lossy WebP (quality 82, about 400 KB) and
 as 32-bit PNG (909 KB); at twice the served size the palette version could not
 be told from the full-colour render on day or night skies. `--compare` writes
