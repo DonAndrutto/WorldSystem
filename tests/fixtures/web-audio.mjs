@@ -14,20 +14,20 @@ export function instrumentWebAudio() {
   window.AudioContext = class extends NativeContext {
     constructor(...args) {
       super(...args);
-      this.stats = {ctx:this, buses:[], oscillators:0, sources:0};
-      contexts.push(this.stats);
+      this.testAudio = {ctx:this, buses:[], oscillators:0, sources:0};
+      contexts.push(this.testAudio);
     }
     createGain() {
       const gain = super.createGain();
       const connect = gain.connect.bind(gain);
       gain.connect = (target, ...args) => {
-        if (target === this.destination && gain.gain.value === 0) this.stats.buses.push(gain);
+        if (target === this.destination && gain.gain.value === 0) this.testAudio.buses.push(gain);
         return connect(target, ...args);
       };
       return gain;
     }
-    createOscillator() { this.stats.oscillators++; return super.createOscillator(); }
-    createBufferSource() { this.stats.sources++; return super.createBufferSource(); }
+    createOscillator() { this.testAudio.oscillators++; return super.createOscillator(); }
+    createBufferSource() { this.testAudio.sources++; return super.createBufferSource(); }
   };
   if (window.webkitAudioContext) window.webkitAudioContext = window.AudioContext;
 }

@@ -25,7 +25,7 @@
    current shelf or the runtime one, so old versions do not accumulate. */
 
 /* ── written by scripts/build-sw.cjs — do not edit below ─────────────── */
-const VERSION = 'c3ea3173213ff913';
+const VERSION = 'ef7bb7e0bcef7afe';
 const SHELL = [
   "app-chrome.css",
   "app-chrome.js",

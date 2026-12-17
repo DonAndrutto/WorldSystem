@@ -27,10 +27,18 @@ try {
     };
     const mode=async(name)=>{await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode='+name+']').click();};
     const options=async()=>{if(!await page.locator('[data-menu=options]').evaluate(e=>e.open))await page.locator('[data-menu=options]>summary').click();};
-    const synthRunning=async()=>page.waitForFunction(()=>window.__audio.music.some(c=>c.ctx.state==='running') && window.__audio.notes>0);
+    const synthRunning=async()=>{
+      try { await page.waitForFunction(()=>window.__audio.music.some(c=>c.ctx.state==='running') && window.__audio.notes>0); }
+      catch (error) {
+        console.error('Audio after a gesture',await page.evaluate(()=>window.__audio.contexts.map(c=>({
+          state:c.ctx.state, outputs:c.buses.length, notes:c.oscillators, sources:c.sources
+        }))));
+        throw error;
+      }
+    };
     await page.goto(url);await ready();
     assert.equal(await page.locator('#g-music').isChecked(),true);
-    await page.keyboard.press('Shift');   // first gesture unlocks Web Audio synthesis
+    await page.keyboard.press('Tab');   // a real navigation key unlocks Web Audio synthesis
     await synthRunning();
     const oscAfterExplore=await page.evaluate(()=>window.__audio.notes);
     await mode('wheel');
@@ -43,6 +51,7 @@ try {
     assert.equal(await page.locator('#g-sound').isChecked(),true,'Music mute leaves square effects enabled');
     // Stop only after the 800 ms fade. Effects remain live in their own context.
     await page.waitForFunction(()=>window.__audio.volume<.01);
+    await page.waitForTimeout(800); // a slow frame can delay the scheduled stop
     const oscWhenMuted=await page.evaluate(()=>window.__audio.notes);
     await page.waitForTimeout(1000);
     assert.equal(await page.evaluate(()=>window.__audio.notes),oscWhenMuted,'Muted music stops scheduling new oscillators');

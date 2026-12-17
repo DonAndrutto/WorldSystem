@@ -23,6 +23,7 @@ export function createGameSoundtrack({
   let ownCtx = null, ctx = null, bus = null, room = null, noiseBuf = null;
   let active = false, enabled = true, visible = true, disposed = false, level = 1;
   let playing = false, pending = false, stopTimer = null, schedTimer = null;
+  let resumeAttempt = 0;
   let stopDronesFn = null, scorePos = 0, nextAt = 0, score = null;
 
   const volume = () => base * level;
@@ -115,20 +116,24 @@ export function createGameSoundtrack({
     }, FADE_MS);
   }
 
-  function sync({ immediate = false } = {}) {
+  function sync({ immediate = false, gesture = false } = {}) {
     if (!wanted()) { stop({ immediate }); return; }
     // Clear any pending fade-out stop immediately when playback becomes wanted again.
     clearTimeoutFn(stopTimer); stopTimer = null;
     if (!ensureContext()) return;
     if (ctx.state === 'suspended') {
-      if (pending) return;
+      // A browser can leave an autoplay resume pending until a user gesture.
+      // Retry from that gesture and ignore any earlier promise that settles late.
+      if (pending && !gesture) return;
+      const attempt = ++resumeAttempt;
       pending = true;
       try {
         Promise.resolve(ctx.resume()).then(() => {
+          if (attempt !== resumeAttempt) return;
           pending = false;
           if (wanted() && ctx.state !== 'suspended') begin();
           else stop({ immediate: true });
-        }, () => { pending = false; });
+        }, () => { if (attempt === resumeAttempt) pending = false; });
       } catch { pending = false; }
       return;
     }
@@ -140,7 +145,7 @@ export function createGameSoundtrack({
     setEnabled(on) { enabled = !!on; sync(); },
     setVisible(on) { visible = !!on; sync({ immediate: !visible }); },
     setLevel(x) { level = Math.max(0, Math.min(1, x)); if (playing && wanted()) setGain(volume(), false); },
-    unlock: () => sync(),
+    unlock: () => sync({ gesture: true }),
     dispose() {
       disposed = true;
       stop({ immediate: true });

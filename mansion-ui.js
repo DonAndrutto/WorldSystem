@@ -11,9 +11,8 @@ import { mansionSearchText } from './mansion-search.js';
  * the same identity: an id from lunar-mansions.js, never a position.
  *
  * Remembered on this device: whether the layer is shown (off until asked
- * for) and which mansion is selected. English is restored by reloading the
- * page, so both are read back at start; Polish is applied in place and
- * leaves them untouched. Closing a panel does not clear the selection.
+ * for) and which mansion is selected. Switching language and closing a panel
+ * both preserve the selection.
  */
 import { MANSIONS, MANSION_BY_ID, RULERS, DIRECTIONS, evidenceLine } from './lunar-mansions.js';
 

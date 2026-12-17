@@ -59,6 +59,7 @@ try {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const url = 'http://127.0.0.1:' + server.address().port + '/';
+  const failures = [];
   for (const name of suites) {
     const file = 'tests/browser-' + name + '.mjs';
     console.log('\nRunning ' + file);
@@ -72,8 +73,9 @@ try {
       }
     });
     const [code, signal] = await once(child, 'close');
-    if (code !== 0) throw new Error(file + ' failed (' + (signal || code) + ')');
+    if (code !== 0) failures.push(file + ' (' + (signal || code) + ')');
   }
+  if (failures.length) throw new Error('Failed browser checks: ' + failures.join(', '));
 } finally {
   server.close();
   if (!output) await rm(site, {recursive:true, force:true});

@@ -85,6 +85,25 @@ resolveResume(); await settle();
 assert.equal(late.state().playing, false, 'Late resume cannot undo mute');
 late.dispose();
 
+// Some browsers leave the autoplay promise pending instead of rejecting it.
+let finishAutoplay;
+class PendingContext extends FakeContext {
+  resume() {
+    if (!finishAutoplay) return new Promise(resolve => { finishAutoplay = resolve; });
+    return super.resume();
+  }
+}
+const waiting = createGameSoundtrack({ AudioContextClass: PendingContext, ...makeTimers() });
+waiting.setActive(true); await settle();
+assert.equal(waiting.state().pending, true);
+waiting.unlock(); await settle();
+assert.equal(waiting.state().playing, true, 'A gesture retries an unresolved autoplay attempt');
+assert.equal(waiting.state().pending, false);
+const afterGesture = log.oscillators.length;
+finishAutoplay(); await settle();
+assert.equal(log.oscillators.length, afterGesture, 'Late autoplay does not start a second score');
+waiting.dispose();
+
 BlockedContext.blocked = true;
 const blocked = create();
 blocked.setActive(true); await settle();
