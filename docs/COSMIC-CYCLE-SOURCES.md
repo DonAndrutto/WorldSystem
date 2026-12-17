@@ -15,6 +15,18 @@ One great kalpa (*mahākalpa*) comprises eighty intermediate kalpas (*antarakalp
 
 See Vasubandhu’s [*Abhidharmakośa* III.90–93](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vasubandhu-abhidharmakoza.htm) and [*Bhāṣya* 178.4–180.25](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vasubandhu-abhidharmakozabhASya.htm). The commentary references follow the page and line markers in the Sanskrit text. For the Tibetan phase names see [Bendi Tso and colleagues, *Shépa*, p. 341](https://books.openbookpublishers.com/10.11647/obp.0312.04.pdf#page=3).
 
+### Reading the Tibetan
+
+The following references use [Esukhia’s digital Dergé Tengyur, volume 140, Ku](https://github.com/Esukhia/derge-tengyur/blob/174653137d62af481f53c6ae3dc842bf8629323e/text/140_མངོན་པ།_ཀུ.txt), D4089 for the verses and D4090 for the commentary. Folio numbers follow the transcription. A comparison with the woodblock images remains open.
+
+| Passage | What it clarifies |
+|---|---|
+| D4089 10a.6–10b.1 | The opening wind and the first birth in the hells bracket formation. The final phase is described as ཞིག་ནས་འདུག་པ་, the time the world remains dissolved. This is the sense of “Emptiness” in the controls. |
+| D4090 156b.5–157a.2 | The first gentle winds signal the end of the empty interval. A second description orders the celestial palaces and the wind disc. The first new arrival comes from Ābhāsvara. |
+| D4090 157a.5–157b.5 | The twenty lifespan intervals give a measure of time for each phase. At 157b.4 the commentary distinguishes one interval for forming the vessel from nineteen for settling it. Emptying the vessel takes nineteen, destroying it one. |
+| D4090 162a.7–162b.1 | The sweet taste of the earth, the loss of radiance, darkness and the appearance of the sun and moon occur in that order. |
+| D4089 10b.5–6, D4090 165b.5–166a.1 | The verses give the repeating order of fire, water and wind. The commentary totals the three kinds of destruction. |
+
 ## From wind to the first inhabitants
 
 The collective karma of beings stirs faint currents in space. Celestial dwellings appear from Brahmā’s realm down to Yāma. Below them the winds gather strength and form a supporting disc. Rain pools on it. Wind churns the water until a golden layer forms on top, like cream on milk. Winds gather the materials of Meru, the surrounding ranges and the continents. See III.45–50 and the commentary at 158–160 and 179.12–19.

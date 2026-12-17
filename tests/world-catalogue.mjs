@@ -10,6 +10,9 @@ const ids = TREE.flatMap(([,rows]) => rows.filter(([id]) => id !== '—').map(([
 assert.deepEqual(new Set(ids), new Set(Object.keys(E)), 'every entry is reachable without 3D');
 assert.equal(new Set(ids).size, 354);
 assert.equal(HEAPS.length, 37);
+// The two wall heights have different witnesses. Both belong in the entry.
+assert.match(E.sudarshana_city.f.find(([name]) => name === 'Walls')[1], /1½.*Kongtrul.*2½.*Chim/);
+assert.match(E.golden_ground.b.join(' '), /four times the height of Meru/);
 assert.deepEqual(VERSE.flatMap(v => v[3]), HEAPS.map(([n]) => n));
 assert.equal(ids.filter(id => id.startsWith('wl_')).length, 92);
 assert.equal(ids.filter(id => id.startsWith('rebirth_sq_')).length, 104);

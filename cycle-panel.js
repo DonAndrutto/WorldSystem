@@ -1,4 +1,4 @@
-import { PHASES, endingOf, narrative, limit } from './cosmic-cycle.js';
+import { PHASES, endingOf, narrative } from './cosmic-cycle.js';
 import { CYCLE_PL } from './cycle-pl.js';
 
 const labels = { fire: 'Fire', water: 'Water', wind: 'Wind' };
@@ -95,6 +95,7 @@ export function createCyclePanel({ seek, toggle, close, choose, next }) {
     map.append(mark);
   }
   function options() {
+    attr(select, 'aria-label', translate('Great kalpa in the sequence of 64'));
     for (const option of select.options) {
       const number = Number(option.value);
       write(option, number+' · '+translate(labels[endingOf(number)]));

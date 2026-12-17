@@ -213,12 +213,12 @@ def('meru_summit_platform', {
 def('sudarshana_city', {
   t: 'Sudarśana', tib: 'lta na sdug', en: 'lovely to look upon', k: '2,500 square',
   meta: 'The city on the summit',
-  f: [['Extent', '2,500 yojanas square'], ['Walls', 'gold, one and a half yojanas high'],
+  f: [['Extent', '2,500 yojanas square'], ['Walls', 'gold, 1½ yojanas high in Kongtrul’s account, 2½ in Chim Jampaiyang’s'],
       ['Ground', 'of a hundred and one colours, soft to the foot'],
       ['Hall', 'Sudharmā, where the gods take counsel']],
   b: ['The city at the centre of Meru\'s summit, with a thousand gates and a golden wall. Its ground yields under the foot like cotton and rises again. The assembly hall Sudharmā stands outside it, where Śakra and the thirty-two gods deliberate and where, the commentaries say, the dharma is heard among the gods.',
       'Drawn far above true scale: 2,500 yojanas is a thirty-second part of the summit\'s width. The wall is drawn with its four gates and the four parks are drawn outside it, one to each side, as the Kośa places them.'],
-  src: AK
+  src: 'Abhidharmakośa III.65–67 · Kongtrul, Myriad Worlds, p. 32 · Chim Jampaiyang, Ornament of Abhidharma I, p. 471'
 });
 def('vaijayanta', {
   t: 'Vaijayanta', tib: 'rnam par rgyal ba', en: 'the victorious', k: '250 square',
