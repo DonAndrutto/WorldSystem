@@ -18,7 +18,7 @@ const types = {
   '.webp':'image/webp', '.png':'image/png', '.ico':'image/x-icon', '.md':'text/markdown'
 };
 const suites = [
-  'reliability', 'game-history', 'game-display', 'main-fixes',
+  'cosmic-cycle', 'reliability', 'game-history', 'game-display', 'main-fixes',
   'architecture-audio', 'sound-effects'
 ];
 

@@ -54,12 +54,12 @@ try {
   const endings={};
   const fullVolume=()=>page.waitForFunction(()=>__audio.volume>.3,undefined,{timeout:20000});
   await fullVolume();
-  await page.getByRole('button',{name:'World endings',exact:true}).click();
+  await page.getByRole('button',{name:'The Life and Death of a Universe',exact:true}).click();
   await page.locator('.world-ending').waitFor({state:'visible'});
   for(const kind of ['fire','water','wind']) {
     // frames are slow under software rendering, so the beds are awaited, not timed
-    await page.locator('.world-ending [data-ending='+kind+']').click();   // it starts playing
-    await page.locator('.world-ending-controls input').evaluate(e=>{e.value='550';e.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.locator('.world-ending [data-ending='+kind+']').click();   // jump to the last interval of destruction
+    await page.locator('.world-ending-controls input').evaluate(e=>{e.value='59550';e.dispatchEvent(new Event('input',{bubbles:true}));});
     await fullVolume();
     const base=await fx();
     await page.locator('[data-ending=play]').click();                      // scrubbed to mid-way, then played on

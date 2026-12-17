@@ -25,7 +25,7 @@
    current shelf or the runtime one, so old versions do not accumulate. */
 
 /* ── written by scripts/build-sw.cjs — do not edit below ─────────────── */
-const VERSION = 'ef7bb7e0bcef7afe';
+const VERSION = '2d1c8949d4470cfd';
 const SHELL = [
   "app-chrome.css",
   "app-chrome.js",
@@ -98,6 +98,10 @@ const SHELL = [
   "assets/wheel/wheel-yama-gods.webp",
   "assets/wheel/wheel.webp",
   "continent-models.js",
+  "cosmic-cycle.js",
+  "cycle-effects.js",
+  "cycle-panel.js",
+  "cycle-pl.js",
   "docs/NAKSHATRA-ENGINE.md",
   "ending-sound.js",
   "favicon-32.png",

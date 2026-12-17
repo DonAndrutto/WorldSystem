@@ -3925,7 +3925,7 @@ const sFacts = e => reader.renderFacts(e, rbGame);
 
 const worldEndEntryButton = document.createElement('button');
 worldEndEntryButton.type = 'button'; worldEndEntryButton.className = 'btn world-end-entry';
-worldEndEntryButton.textContent = 'Watch the world end'; worldEndEntryButton.hidden = true;
+worldEndEntryButton.textContent = 'Watch the cosmic cycle'; worldEndEntryButton.hidden = true;
 sheet.querySelector('.bodies').before(worldEndEntryButton);
 let worldEnding = null;
 let touring = false, tourIndex = 0;
@@ -3955,6 +3955,7 @@ function close() {
   if (returnToBoard) rbTabCell.focus();
 }
 function show(id, reveal) {
+  if (worldEnding?.active) worldEnding.close();
   if (presentationActive()) tourPlayer?.pause();
   const e = E[id];
   if (!e) return;
@@ -3990,7 +3991,7 @@ function show(id, reveal) {
   zoomBtn.disabled = !ms.length && !(mode === 'wheel' && wheelMode.part(id)) && worldsStop(id) === null && !MANSION_BY_ID.has(id);
   syncZoom();
   sheet.hidden = false;
-  worldEndEntryButton.hidden = id !== 'about_destruction';
+  worldEndEntryButton.hidden = !['about_destruction', 'about_time'].includes(id);
   sheetTour.hidden = !HEAP_NUMBERS.has(id) || touring;
   sheetBack.hidden = !mandala && !guidedMode;
   sheetBack.textContent = presentationActive() ? 'Back to tour' : 'Back to recitation';
@@ -5565,6 +5566,7 @@ tourEl.addEventListener('click', event => {
 /* ── controls ────────────────────────────────────────────────────────── */
 const indexBtn = document.querySelector('[data-act="index"]');
 const setOpen = (open, reframeView = true) => {
+  if (open && worldEnding?.active) worldEnding.close();
   if (open) { pausePlay(); tourPlayer?.pause(); closeLunarPanels(); }
   document.body.classList.toggle('index-open', open);
   syncChrome();
@@ -7254,7 +7256,7 @@ function syncModeButtons() {
 }
 function setMode(next, { workspace = true } = {}) {
   if (!Object.hasOwn(MODE_FACE, next)) return;
-  if (worldEnding?.active && next !== mode) worldEnding.close();
+  if (worldEnding?.active) worldEnding.close();
   if (next === mode) {
     if (workspace && next === 'astrology') { mansionUI.setLayer(true); openCalculator(true); }
     if (workspace && next === 'worlds' && guidedMode !== 'worlds') startPresentation('worlds', 1);
@@ -7519,7 +7521,7 @@ syncHome();
    so it can be returned to. */
 let mansionFramed = null;
 function syncMansionLayer() {
-  const on = mansionUI.layer && ['explore', 'astrology'].includes(mode);
+  const on = !document.body.classList.contains('world-ending-view') && mansionUI.layer && ['explore', 'astrology'].includes(mode);
   if (on === mansionLayer.group.visible) return;
   mansionLayer.setVisible(on);
   if (on) mansionLayer.ensureLoaded().then((r) => {
@@ -7584,6 +7586,7 @@ adoptLunarPanels({
   sync: syncChrome,
   // a lunar page takes the dock as any panel does: the others give way
   beforeOpen: () => {
+    if (worldEnding?.active) worldEnding.close();
     closeMenus();
     if (!presentationActive() && !sheet.hidden) close();
     setOpen(false, false);
@@ -7747,30 +7750,42 @@ worldEnding = createWorldEnding(THREE, {
   scene: stage._scene, world, radius: RIM, floor: FLOOR, sound: endingAudio,
   invalidate: () => invalidate(2),
   begin: () => {
-    setMode('explore'); close(); endingReturnMotion = motion;
+    if (presentationActive()) endPresentation(false);
+    setMode('explore'); closeLunarPanels(); setOpen(false,false); close();
+    endingReturnMotion = motion;
     try { endingMotionChoice = localStorage.getItem('ws-motion'); } catch {}
     setMotion(false, false);
   },
-  frame: ({ boundary, kind }) => {
+  frame: ({ boundary, kind, shot }) => {
+    syncMansionLayer();
     const fr = freeRect(), half = Math.tan(cam.fov * Math.PI / 360);
-    const centre = V3(0, (boundary + FLOOR) / 2, 0);
-    const spread = kind === 'fire' ? 1.7 : kind === 'wind' ? 1.9 : 1.2;
-    const span = Math.hypot(RIM * spread, (boundary - FLOOR) / 2) * 1.07;
-    aimAt(centre, span / half * stage.clientHeight / Math.min(fr.w, fr.h), fr, HOME_DIR, 600);
+    const foundation = shot === 'foundation';
+    const spread = shot === 'ending' ? (kind === 'fire' ? 1.75 : kind === 'wind' ? 1.9 : 1.2) : 1.09;
+    const low = foundation ? windDisc.position.y - N_T * N_DEEP : shot === 'empty' ? FLOOR : PRETA_Y - 9*HELL_STEP;
+    const high = foundation ? .98 : shot === 'empty' ? h : Math.max(boundary+.24,2.1);
+    const centre = V3(0, (high+low)/2, 0);
+    // Leave the supporting discs large enough to see the rain, then pull
+    // back to include the inhabited levels and the first surviving heaven.
+    const span = Math.max(RIM*spread/fr.w, ((high-low)/2+RIM*.34)/fr.h);
+    const dir = foundation ? V3(1,.45,1.25).normalize() : V3(1,.32,1.25).normalize();
+    aimAt(centre, span * 1.14 * stage.clientHeight / half, fr, dir, 850);
   },
   finish: () => {
     let unchanged = true;
     try { unchanged = localStorage.getItem('ws-motion') === endingMotionChoice; } catch {}
     if (unchanged) setMotion(endingReturnMotion, false);
-    reshadow(); reframeCurrent(300);
+    syncMansionLayer(); reshadow(); reframeCurrent(300);
   },
 });
-worldEndEntryButton.addEventListener('click', () => worldEnding.open('fire'));
+worldEndEntryButton.addEventListener('click', () => worldEnding.open(indexBtn));
 const endingOption = document.createElement('button');
 endingOption.type = 'button'; endingOption.className = 'btn';
-endingOption.innerHTML = '<span class="g" aria-hidden="true">☀</span><span class="t">World endings</span>';
-endingOption.addEventListener('click', () => { closeMenus(); worldEnding.open('fire'); });
-controlsEl.querySelector('[data-menu="options"] .menu-body').append(endingOption);
+endingOption.dataset.cosmicOpen = '';
+endingOption.innerHTML = '<span class="g" aria-hidden="true">☀</span><span class="t">The Life and Death of a Universe</span>';
+endingOption.addEventListener('click', () => {
+  closeMenus(); worldEnding.open(controlsEl.querySelector('[data-menu="options"] > summary'));
+});
+controlsEl.querySelector('[data-act="night"]').after(endingOption);
 installPanelLayout();
 window.WorldSystemReady = true;
 buildRealmsWhenIdle();

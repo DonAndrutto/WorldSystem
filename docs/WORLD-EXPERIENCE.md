@@ -21,14 +21,20 @@ to minimize and restore a reading panel; arrow keys adjust height. Minimized
 readings retain their title and relevant actions. Desktop explanations use the
 right-hand dock, with the world reframed in the remaining space.
 
-## World endings
+## The Life and Death of a Universe
 
-Open **Options → World endings**, or **Watch the world end** in the destruction
-entry. Play/pause, restart, three cycle choices, and a timeline are available.
-Reduced-motion preferences start the scene paused. Backgrounding stops time
-advancing; closing the presentation restores the world and its prior motion
-preference, while preserving any motion preference deliberately changed during
-playback.
+Open **Options → The Life and Death of a Universe** or choose **Watch the cosmic
+cycle** in either catalogue entry on time and destruction. The [source guide](COSMIC-CYCLE-SOURCES.md)
+describes all four phases. The slider covers 80 equal intervals. Playback
+lingers on the formation and destruction of the physical world. Choose any
+of the 64 cycles to compare the heavens at the same instant. The three
+catastrophe buttons jump straight to the start of the physical catastrophe.
+
+With the slider focused, use the arrow keys to move one intermediate kalpa
+and Shift with an arrow to visit individual events. Use End and **Next cycle**
+to see the world form again. Reduced motion starts the scene paused.
+Backgrounding pauses playback until you resume. Closing restores the world
+and its prior motion preference, preserving any deliberate changes.
 
 Fire shows seven suns, drought and drying water, smoldering, flame and smoke,
 and emptiness. Water shows a rising surface with waves and progressive dissolution.
