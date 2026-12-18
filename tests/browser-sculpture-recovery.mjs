@@ -16,6 +16,7 @@
 //   no complete cache an installed copy, offline, with them missing: a stand-in and a note
 // None of it needs the game to be played.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const engines = createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -45,7 +46,7 @@ async function open({language, route, serviceWorkers = 'block', width = 390, hei
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base);
   await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:120000});
-  await page.locator('.app-intro').waitFor({state:'hidden', timeout:30000}).catch(() => {});
+  await enterWorld(page);
   return {context, page, errors, seen};
 }
 async function enterGame(page) {
@@ -196,6 +197,7 @@ try {
     // reloading: a fresh page, nothing carried over, nothing doubled
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:120000});
+    await enterWorld(page);
     await enterGame(page);
     await sculpted(page);
     assert.equal(count(seen, 'sculpture-robe-data.js'), 2, 'a reload asks once more, once');
@@ -237,12 +239,14 @@ try {
     await page.evaluate(() => navigator.serviceWorker.controller || new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once:true})));
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:120000});
+    await enterWorld(page);
     await context.setOffline(true);
     // a retry's address is answered from the shelf, with the query ignored
     const viaShelf = await page.evaluate(async () => { try { const m = await import('/sculpture-robe-data.js?retry=9'); return Object.keys(m).join(); } catch (error) { return 'failed: ' + error.message; } });
     assert.equal(viaShelf, 'ROBES', 'the shelf answers a retry address');
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:120000});
+    await enterWorld(page);
     await enterGame(page);
     await sculpted(page);
     assert.equal(await note(page).isHidden(), true, 'nothing to say with the meshes on the shelf');
@@ -261,6 +265,7 @@ try {
     await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:120000});
+    await enterWorld(page);
     await enterGame(page);
     await says(page, /Nie udało się wczytać|Brak połączenia/);
     await standIns(page);

@@ -2,6 +2,8 @@
 
 Polska lokalizacja aplikacji WorldSystem: interaktywnego modelu kosmologii Abhidharmy, trzydziestosiedmioczęściowego ofiarowania mandali, planszowej „Gry odrodzenia” oraz koła życia jako malowanej płaskorzeźby.
 
+Dotknij góry Meru na ekranie powitalnym lub naciśnij Enter. Gdy model będzie gotowy, animacja płynnie przejdzie w widok interaktywny. Przy włączonym ograniczeniu ruchu lub braku obsługi filmu pojawi się nieruchomy obraz. Przewodnik po trybach znajdziesz w menu **Pomoc → Poznaj sześć trybów**.
+
 ## Język interfejsu
 
 Wybierz **Polski** w menu **文 EN/PL** w nagłówku lub otwórz **Opcje → Język → Polski**. Wybór jest zapisywany lokalnie na urządzeniu. Nazwy tybetańskie pozostają osobnym przełącznikiem, więc można używać polskiego interfejsu razem z nazwami tybetańskimi. Przy polskim interfejsie przełącznik **Nazwy** przestawia się między **PL** a **བོད**, bo nazwy podawane mimochodem są wtedy polskie.

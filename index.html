@@ -1885,8 +1885,23 @@
 <link rel="stylesheet" href="interpretation.css">
 <link rel="stylesheet" href="world-experience.css">
 <link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="entry-screen.css">
 </head>
 <body>
+<dialog id="entry-screen" aria-labelledby="entry-title" data-no-localize data-silent>
+  <button type="button" id="entry-button" data-silent aria-labelledby="entry-title entry-prompt">
+    <span class="entry-overline">Buddhist cosmology in 3D</span>
+    <span id="entry-title">The World System</span>
+    <span class="entry-scene" aria-hidden="true">
+      <img id="entry-poster" src="assets/entry/meru.webp" alt="" width="1200" height="1080" fetchpriority="high">
+      <video id="entry-orbit" playsinline muted loop disablepictureinpicture></video>
+    </span>
+    <span class="entry-divider" aria-hidden="true"></span>
+    <span id="entry-prompt" class="entry-prompt" aria-live="polite">Tap to enter</span>
+  </button>
+  <button type="button" id="entry-retry" hidden>Reload</button>
+</dialog>
+<script src="entry-screen.js"></script>
 
 <div class="upright">
   <i class="turn" aria-hidden="true"></i>
@@ -7384,7 +7399,7 @@ document.addEventListener('ws-about-open', () => show('about', true));
 document.addEventListener('ws-astrology-open', () => setMode('astrology'));
 
 /* ── the one-time hint ───────────────────────────────────────────────── */
-(() => {
+function showFirstHint() {
   const el = document.querySelector('.firsthint');
   let seen = null;
   try { seen = localStorage.getItem('ws-hint'); } catch (err) {}
@@ -7400,7 +7415,9 @@ document.addEventListener('ws-astrology-open', () => setMode('astrology'));
   };
   setTimeout(dismiss, 6500);
   window.addEventListener('pointerdown', dismiss, { once: true });
-})();
+}
+if (document.querySelector('#entry-screen[open]')) window.addEventListener('ws-entered', showFirstHint, {once:true});
+else showFirstHint();
 
 /* ── full screen ─────────────────────────────────────────────────────── */
 const fsBtn = document.querySelector('[data-act="full"]');

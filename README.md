@@ -8,6 +8,11 @@ realms of existence.
 A visual study aid for practitioners learning and visualizing mandala offerings,
 and for anyone studying Buddhist cosmology.
 
+Tap the opening image of Mount Meru or press Enter to enter the model.
+The short silent orbit dissolves as soon as the world is ready. A still
+appears when reduced motion is enabled or the browser cannot play the video.
+The six-mode guide is available under **Help → Meet the six modes**.
+
 Click any part to open its entry; drag to orbit, scroll to zoom. The two
 magnifiers in the header make the writing in every window larger or smaller.
 

@@ -1,5 +1,6 @@
 // Covers the normal-motion, medium-width World view missed by reduced-motion checks.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 const pw=createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT||'playwright');
 const browser=await pw.chromium.launch({channel:'chrome',headless:true});
@@ -10,7 +11,8 @@ try{for(const width of [1440,944,820,390]){
  await context.addInitScript(()=>{for(const[k,v]of Object.entries({'ws-motion':'0','ws-index':'0','ws-sound':'0','ws-music':'0','ws-game-walkthrough-v1':'dismissed','ws-game-onboarded':'1'}))localStorage.setItem(k,v);});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.WORLDSYSTEM_URL||'http://127.0.0.1:4192/');
- await page.waitForFunction(()=>window.WorldSystemReady);await page.locator('.app-intro').waitFor({state:'hidden'});
+ await page.waitForFunction(()=>window.WorldSystemReady);
+ await enterWorld(page);
  await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode=game]').click();
  if(await page.locator('.bv-ask').isVisible())await page.locator('[data-game=start-new]').click();
  await page.locator('[data-layout=world]').click();

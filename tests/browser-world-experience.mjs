@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const pw=createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -14,7 +15,8 @@ try{for(const width of [1440,820,390,320].filter(w=>!process.env.WORLDSYSTEM_WID
  page.on('pageerror',e=>errors.push(e.stack));
  page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|WebGL/.test(m.text()))errors.push(m.text());});
  page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url());});
- await page.goto(url);await page.waitForFunction(()=>window.WorldSystemReady,{}, {timeout:60000});await page.locator('.app-intro').waitFor({state:'hidden'});
+ await page.goto(url);await page.waitForFunction(()=>window.WorldSystemReady,{}, {timeout:60000});
+ await enterWorld(page);
  const snap=async name=>{if(out)await page.screenshot({path:`${out}/${width}-${name}.png`});};
  const change=async id=>{await page.locator('[data-menu=mode]>summary').click();await page.locator(`[data-mode=${id}]`).click();};
  const controls=await page.locator('.controls>button,.controls>details>summary').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));

@@ -1,5 +1,6 @@
 // Local browser verification. Uses real rules, persistent storage and touch coordinates.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 import {WALKTHROUGH_STEPS, WALKTHROUGH_KEY} from '../game-walkthrough.js';
@@ -22,7 +23,7 @@ try { for(const config of configs.filter(c=>(!process.env.WORLDSYSTEM_TOUCH_ONLY
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   const enter=async()=>{
     await page.waitForFunction(()=>window.WorldSystemReady,{}, {timeout:30000});
-    await page.locator('.app-intro').waitFor({state:'hidden'});
+    await enterWorld(page);
     await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode=game]').click();
   };
   const readSaved=()=>page.evaluate(key=>localStorage.getItem(key),SESSION_KEY);

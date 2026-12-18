@@ -1,0 +1,94 @@
+/* A transparent backdrop lets the canvas show through the dissolving dialog. */
+#entry-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%; max-width: none;
+  height: 100%; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  color: #fff5df;
+  background: #060f1e;
+  overflow: hidden;
+  color-scheme: dark;
+  transition: opacity .82s cubic-bezier(.45,0,.24,1);
+}
+#entry-screen::backdrop { background: transparent; }
+#entry-screen.leaving { opacity: 0; }
+#entry-button {
+  appearance: none;
+  width: 100%; height: 100%;
+  border: none; margin: 0;
+  padding: max(10px,var(--sa-t)) var(--sa-r) max(10px,var(--sa-b)) var(--sa-l);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: normal 500 1rem/1.2 "Avenir Next", system-ui, sans-serif;
+  color: inherit;
+  background:
+    radial-gradient(ellipse at 50% 49%, #091829 0%, transparent 62%),
+    radial-gradient(ellipse at 9% 106%, #0c2433 0%, transparent 49%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+#entry-button:focus-visible { outline: 2px solid #f6c776; outline-offset: -6px; }
+.entry-overline, .entry-prompt {
+  position: relative;
+  color: #f6c776;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: clamp(11px, min(3.2vw, 1.9dvh), 20px);
+}
+#entry-title {
+  font: 600 min(10.3vw, 8.6vh, 108px)/1.12 Baskerville, "EB Garamond", Georgia, serif;
+  margin-top: min(1.6vh, 16px);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.entry-scene {
+  display: block; position: relative;
+  width: min(94%, 68vh, 860px);
+  width: min(94%, 68dvh, 860px);
+  aspect-ratio: 10 / 9;
+  flex: none;
+  margin: min(1.6vh, 18px) 0;
+  /* Only the dark sky along each seam is feathered. */
+  mask-image: linear-gradient(90deg, transparent, black 2%, black 98%, transparent),
+    linear-gradient(transparent, black 7%, black 93%, transparent);
+  mask-composite: intersect;
+}
+.entry-scene img, .entry-scene video {
+  display: block; position: absolute; inset: 0;
+  width: 100%; height: 100%; pointer-events: none;
+}
+#entry-orbit { opacity: 0; }
+#entry-orbit.playing { opacity: 1; }
+.entry-prompt { font-size: clamp(13px, min(3.6vw, 2.2dvh), 22px); }
+.entry-divider {
+  display: block; width: min(36vw, 28vh, 280px);
+  height: 14px; margin-bottom: min(2vh, 18px);
+  background: linear-gradient(90deg, transparent, #eac178 40%, transparent 40% 60%, #eac178 60%, transparent) center / 100% 1px no-repeat;
+}
+.entry-divider::before {
+  content: ""; display: block; margin: 0 auto; width: 14px; height: 14px;
+  background: #f6c776;
+  clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+}
+#entry-retry {
+  position: absolute; bottom: max(10px,var(--sa-b)); left: 50%; transform: translateX(-50%);
+  font: 16px system-ui, sans-serif; color: #fff5df; background: #112941; cursor: pointer;
+  border: 1px solid #a48d62; border-radius: 22px; min-height: 44px; padding: 0 24px;
+}
+#entry-screen.slow #entry-button { padding-bottom: calc(64px + var(--sa-b)); }
+#entry-screen.slow .entry-scene { width: min(88%, 48dvh, 750px); }
+#entry-screen.slow .entry-prompt { max-width: 90%; font-size: 15px; letter-spacing: .03em; text-transform: none; }
+@media (max-height: 500px) {
+  #entry-title { margin-top: 3px; font-size: min(9vw, 9.5dvh); }
+  .entry-overline { display: none; }
+  .entry-divider { height: 0; margin-bottom: 0; }
+  .entry-divider::before { display: none; }
+  .entry-prompt { font-size: 12px; }
+  #entry-screen.slow .entry-scene { width: min(82%, 34dvh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #entry-screen { transition: none; }
+  #entry-orbit { display: none; }
+}

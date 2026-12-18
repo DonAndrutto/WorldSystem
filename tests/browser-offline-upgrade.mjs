@@ -30,7 +30,7 @@ const harness = `<!doctype html><meta charset="utf-8"><title>Offline upgrade fix
 let release = 'previous';
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json',
-  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.png': 'image/png' };
+  '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.png': 'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
     const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\/+/, '') || 'index.html';
@@ -119,10 +119,25 @@ try {
   assert.equal(await version(), currentVersion);
   assert.match(await heldCSS(), /release: current/);
   const statuses = await page.evaluate(async () => Promise.all([
-    'locales/pl.js', 'locales/pl-texts.js', 'assets/offerings/goddess-atlas.webp',
+    'locales/pl.js', 'locales/pl-texts.js', 'assets/entry/meru.webp', 'assets/offerings/goddess-atlas.webp',
     'assets/rebirth/squares-1.webp', 'sculpture-robe-data.js?retry=1'
   ].map(async file => (await fetch(file)).status)));
-  assert.ok(statuses.every(status => status === 200), 'Polish, paintings and lazy sculptures remain available offline');
+  assert.ok(statuses.every(status => status === 200), 'Polish, Meru poster, paintings and lazy sculptures remain available offline');
+  const movie = await fs.readFile(path.join(root, 'assets/entry/meru.mp4'));
+  for (const [range, start] of [['0-31', 0], ['-32', movie.length - 32]]) {
+    const part = await page.evaluate(async range => {
+      const response = await fetch('assets/entry/meru.mp4', {headers: {Range: 'bytes=' + range}});
+      return {
+        status: response.status, type: response.headers.get('Content-Type'),
+        range: response.headers.get('Content-Range'),
+        bytes: response.status === 206 ? [...new Uint8Array(await response.arrayBuffer())] : []
+      };
+    }, range);
+    assert.deepEqual(part, {
+      status: 206, type: 'video/mp4', range: 'bytes ' + start + '-' + (start + 31) + '/' + movie.length,
+      bytes: [...movie.subarray(start, start + 32)]
+    }, 'offline playback can seek to either end of the opening orbit');
+  }
   assert.deepEqual(errors, [], 'no uncaught page errors');
   console.log('PASS: offline reload retains updated assets, language and saved game');
 } finally {

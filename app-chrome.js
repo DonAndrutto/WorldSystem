@@ -289,15 +289,9 @@
   });
   help.querySelector('[data-help-tour]').addEventListener('click', startTour);
 
-  let ready = Boolean(window.WorldSystemReady), replay = false, dismissTimer;
-  let seenIntro = false;
-  try { seenIntro = localStorage.getItem('ws-intro-seen') === '1'; } catch {}
-  const began = performance.now();
-  const dismissIntro = () => {
-    clearTimeout(dismissTimer);
-    try { localStorage.setItem('ws-intro-seen', '1'); } catch {}
-    intro.close();
-  };
+  // The six-mode chooser stays available from Help after entering Meru.
+  let ready = Boolean(window.WorldSystemReady);
+  const dismissIntro = () => intro.close();
   const onRuntimeError = event => {
     if (ready) return;
     if (event?.filename && !event.filename.startsWith(location.origin)) return;
@@ -311,14 +305,11 @@
     intro.querySelector('.intro-loading').hidden = true;
     intro.querySelector('[data-intro-reload]').hidden = true;
     intro.querySelector('.intro-status').textContent = 'Choose a mode, or begin in Explorer.';
-    if (!replay) {
-      const wait = seenIntro ? 0 : Math.max(0, 2200 - (performance.now() - began));
-      dismissTimer = setTimeout(dismissIntro, wait);
-    }
   };
   const failure = () => {
     if (ready) return;
     clearTimeout(slowTimer);
+    window.dispatchEvent(new Event('ws-entry-delayed'));
     intro.querySelector('.intro-loading').hidden = true;
     intro.querySelector('.intro-status').textContent = 'The world could not open. Please reload to try again.';
     const reload = intro.querySelector('[data-intro-reload]');
@@ -329,6 +320,7 @@
   };
   const slowTimer = setTimeout(() => {
     if (ready) return;
+    window.dispatchEvent(new Event('ws-entry-delayed'));
     intro.querySelector('.intro-status').textContent = 'Loading is taking longer than usual. You can wait or reload.';
     const reload = intro.querySelector('[data-intro-reload]');
     reload.hidden = false; reload.disabled = false;
@@ -340,12 +332,9 @@
     if (!choice || !ready) return;
     dismissIntro(); document.querySelector(`[data-mode="${choice.dataset.introMode}"]`)?.click();
   });
-  // Give readers control if they start exploring the introduction themselves.
-  intro.addEventListener('pointerdown', () => { replay = true; clearTimeout(dismissTimer); });
-  intro.addEventListener('keydown', () => { replay = true; clearTimeout(dismissTimer); });
   intro.addEventListener('cancel', event => { if (!ready) event.preventDefault(); });
   help.querySelector('[data-help-intro]').addEventListener('click', () => {
-    help.close(); replay = true; intro.showModal();
+    help.close(); intro.showModal();
   });
   window.addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -368,6 +357,5 @@
   window.addEventListener('error', onRuntimeError);
   window.addEventListener('unhandledrejection', onRuntimeError);
   window.WorldSystemLocale?.apply();
-  intro.showModal();
   if (ready) finishLoading();
 })();

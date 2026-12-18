@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -13,7 +14,7 @@ try {
   page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|WebGL/.test(m.text()))errors.push(m.text());});
   await page.goto(process.env.WORLDSYSTEM_URL || 'http://127.0.0.1:4177/',{waitUntil:'domcontentloaded',timeout:90000});
   await page.waitForFunction(()=>window.WorldSystemReady,{},{timeout:90000});
-  await page.locator('.app-intro').waitFor({state:'hidden'});console.log('ready',width);
+  await enterWorld(page);console.log('ready',width);
   const mode=async id=>{await page.locator('[data-menu=mode]>summary').click();await page.locator(`[data-mode=${id}]`).click();};
   const index=page.locator('[data-act=index]'),input=page.locator('#world-search');
   await index.click();assert.equal(await input.evaluate(e=>e===document.activeElement),true);

@@ -1,6 +1,7 @@
 // Chromium verification. Serve the repo, then run with the same
 // WORLDSYSTEM_URL and WORLDSYSTEM_PLAYWRIGHT options as browser-ui.mjs.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import {instrumentWebAudio} from './fixtures/web-audio.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT||'playwright');
@@ -23,7 +24,7 @@ try {
     const ready=async()=>{
       try {await page.waitForFunction(()=>window.WorldSystemReady);}
       catch(error) {console.error(JSON.stringify({errors,failed,status:await page.locator('.intro-status').innerText()}));throw error;}
-      await page.locator('.app-intro').waitFor({state:'hidden'});
+      await enterWorld(page, { preserveGesture: true });
     };
     const mode=async(name)=>{await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode='+name+']').click();};
     const options=async()=>{if(!await page.locator('[data-menu=options]').evaluate(e=>e.open))await page.locator('[data-menu=options]>summary').click();};
@@ -121,9 +122,11 @@ try {
   await context.addInitScript(instrumentWebAudio);
   const page=await context.newPage();
   await page.goto(url);await page.waitForFunction(()=>window.WorldSystemReady);
+  await enterWorld(page);
   await page.waitForFunction(()=>navigator.serviceWorker.controller,undefined,{timeout:90000});
   await context.setOffline(true);await page.reload();
-  await page.waitForFunction(()=>window.WorldSystemReady);await page.locator('.app-intro').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.WorldSystemReady);
+  await enterWorld(page);
   await page.locator('[data-menu=mode]>summary').click();await page.locator('[data-mode=game]').click();
   await page.waitForFunction(()=>window.__audio.music.some(c=>c.ctx.state==='running') && window.__audio.notes>0);
   console.log('PASS installed offline scene and live Web Audio soundtrack synthesis');

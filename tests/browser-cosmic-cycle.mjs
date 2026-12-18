@@ -1,5 +1,6 @@
 // Run against the staged Pages app, including the actual Three.js scene.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import { chromium } from 'playwright';
 
 const url = process.env.WORLDSYSTEM_URL || 'http://127.0.0.1:4175/';
@@ -74,7 +75,7 @@ async function check(width) {
   });
   await page.goto(url);
   await page.waitForFunction(() => window.WorldSystemReady);
-  await page.locator('.app-intro').waitFor({ state:'hidden' });
+  await enterWorld(page);
   await page.locator('[data-menu=options] > summary').click();
   await page.locator('button[data-cosmic-open]').click();
   const panel = page.locator('.world-ending');

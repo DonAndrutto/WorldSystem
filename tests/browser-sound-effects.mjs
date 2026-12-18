@@ -3,6 +3,7 @@
 // A spy on the Web Audio API counts what the page builds, since headless Chrome
 // has no one to listen: nothing here judges how the sounds sound.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import {instrumentWebAudio} from './fixtures/web-audio.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT||'playwright');
@@ -18,7 +19,8 @@ try {
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE',e.message);});
   await page.goto(url);
-  await page.waitForFunction(()=>window.WorldSystemReady);await page.locator('.app-intro').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.WorldSystemReady);
+  await enterWorld(page);
   const fx=()=>page.evaluate(()=>({
     contexts:__audio.effects.length,
     oscillators:__audio.effects[0]?.oscillators||0,

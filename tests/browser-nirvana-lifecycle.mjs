@@ -14,6 +14,7 @@
 // A fixed game one throw short of Nirvana stands in for sixteen throws: the
 // rolls are those of a one-player game, found by search, that end at 104.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const engines = createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -45,7 +46,7 @@ async function open({width = 390, height = 844, pace = 'calm', reducedMotion = '
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base);
   await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
-  await page.locator('.app-intro').waitFor({state:'hidden', timeout:30000}).catch(() => {});
+  await enterWorld(page);
   return {context, page, errors};
 }
 const mode = async (page, id) => { await page.locator('[data-menu=mode]>summary').click(); await page.locator('[data-mode=' + id + ']').click(); };
@@ -225,6 +226,7 @@ try {
     assert.deepEqual((await eye(page)).target.map(v => +v.toFixed(3)), first.target.map(v => +v.toFixed(3)), 'a restored win is shown settled, and once the eye is at rest it is not thrown about');
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
+    await enterWorld(page);
     await enterGame(page);
     await attained(page);
     assert.deepEqual(errors, []);
