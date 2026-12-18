@@ -26,7 +26,7 @@ try{for(const width of [1440,820,390,320].filter(w=>!process.env.WORLDSYSTEM_WID
  await snap('mode-art');await page.locator('[data-menu=mode]>summary').click();
  // Open Meru's explanation. Its camera projection must clear the desktop dock.
  await page.locator('[data-act=index]').click();await page.locator('#world-search').fill('Mount Meru');await page.locator('.index .row[data-id=meru_core]').first().click();await page.waitForTimeout(250);
- if(width===1440){const clear=await page.evaluate(async()=>{const {Vector3}=await import('./vendor/three@0.184.0/build/three.module.js');const s=document.querySelector('three-d-stage'),p=new Vector3(0,.4,0).project(s._camera);return (p.x+1)/2*innerWidth < document.querySelector('.panel-dock').getBoundingClientRect().left-24;});assert.ok(clear,'Meru clears the side panel');}
+ if(width===1440){const clear=await page.evaluate(async()=>{const {Vector3}=await import('./vendor/three@0.184.0/build/three.module.min.js');const s=document.querySelector('three-d-stage'),p=new Vector3(0,.4,0).project(s._camera);return (p.x+1)/2*innerWidth < document.querySelector('.panel-dock').getBoundingClientRect().left-24;});assert.ok(clear,'Meru clears the side panel');}
  const panel=page.locator('.sheet'),handle=panel.locator('.panel-resize-handle');
  await handle.dblclick();assert.ok(await panel.evaluate(e=>e.classList.contains('panel-minimized')));assert.ok(await panel.locator('h2').isVisible());
  await handle.dblclick();assert.ok(!(await panel.evaluate(e=>e.classList.contains('panel-minimized'))));
@@ -48,17 +48,17 @@ try{for(const width of [1440,820,390,320].filter(w=>!process.env.WORLDSYSTEM_WID
  const readSaved=()=>page.evaluate(()=>localStorage.getItem('ws-game-session-v1'));
  const savedBefore=await readSaved();await page.locator('[data-game=throw]:visible').click();await page.waitForTimeout(200);assert.notEqual(await readSaved(),savedBefore);
  await change('explore');
- await page.locator('[data-menu=options]>summary').click();await page.getByRole('button',{name:'World endings',exact:true}).click();
+ await page.locator('[data-menu=options]>summary').click();await page.getByRole('button',{name:'The Life and Death of a Universe',exact:true}).click();
  const ending=page.locator('.world-ending');assert.ok(await ending.isVisible());
  assert.equal(await ending.locator('[data-ending=play]').textContent(),'Play','reduced motion does not autoplay');
  const baselineSaved=await readSaved();
  for(const kind of ['fire','water','wind']){
   if(kind!=='fire')await ending.locator(`[data-ending=${kind}]`).click();
-  await ending.locator('input').fill('740');await ending.locator('input').dispatchEvent('input');
+  await ending.locator('input').fill('59740');await ending.locator('input').dispatchEvent('input');
   if(kind==='fire')assert.equal(await ending.getAttribute('data-suns'),'7');
   assert.equal(await page.evaluate(()=>document.querySelector('three-d-stage')._scene.children.filter(o=>o.name==='world_ending_presentation').length),1);
   await snap('ending-'+kind);
-  await ending.locator('input').fill('1000');await ending.locator('input').dispatchEvent('input');
+  await ending.locator('input').fill('80000');await ending.locator('input').dispatchEvent('input');
   assert.equal(await ending.getAttribute('data-empty'),'true');
   assert.ok((await ending.locator('.world-ending-copy').textContent()).includes('remain'));
  }
@@ -68,12 +68,12 @@ try{for(const width of [1440,820,390,320].filter(w=>!process.env.WORLDSYSTEM_WID
  assert.ok(await page.evaluate(()=>document.querySelector('three-d-stage')._object.visible),'original world restored');
  if(width===1440){
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.locator('[data-menu=options]>summary').click();await page.getByRole('button',{name:'World endings',exact:true}).click();
+  await page.locator('[data-menu=options]>summary').click();await page.getByRole('button',{name:'The Life and Death of a Universe',exact:true}).click();
   await page.waitForTimeout(1200);assert.ok(Number(await ending.locator('input').inputValue())>0,'normal-motion playback advances');
   await ending.locator('[data-ending=play]').click();const paused=await ending.locator('input').inputValue();
   await page.waitForTimeout(300);assert.equal(await ending.locator('input').inputValue(),paused,'pause stops playback');
   await ending.locator('[data-ending=water]').click();await ending.locator('[data-ending=play]').click();
-  await ending.locator('input').fill('1000');await ending.locator('input').dispatchEvent('input');
+  await ending.locator('input').fill('80000');await ending.locator('input').dispatchEvent('input');
   assert.ok(await page.evaluate(()=>{
    const g=document.querySelector('three-d-stage')._scene.getObjectByName('world_ending_presentation');
    const spared=g.getObjectByName('heaven_parittashubha'),ground=g.getObjectByName('golden_ground');

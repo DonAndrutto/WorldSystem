@@ -8,6 +8,8 @@ Wybierz **Polski** w menu **文 EN/PL** w nagłówku lub otwórz **Opcje → Ję
 
 Zmiana języka działa bez przeładowywania strony. Jeśli polskiej wersji nie uda się wczytać w ciągu 15 sekund, można wybrać **Ponów** albo pozostać przy wersji angielskiej. Otwarty widok i wpisane dane zostają na miejscu.
 
+Wybierz **Opcje → Życie i śmierć wszechświata**, by prześledzić cztery okresy wielkiej kalpy. W ósmym cyklu świat ginie w potopie. Przejdź do początku dziewiątego i porównaj ocalałe niebiosa z tymi, które widać na początku pierwszego cyklu po zniszczeniu świata przez wiatr.
+
 Polska warstwa obejmuje:
 
 - menu, podpowiedzi, ustawienia, nawigację i komunikaty dostępności;

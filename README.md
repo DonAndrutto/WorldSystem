@@ -11,6 +11,18 @@ and for anyone studying Buddhist cosmology.
 Click any part to open its entry; drag to orbit, scroll to zoom. The two
 magnifiers in the header make the writing in every window larger or smaller.
 
+## The Life and Death of a Universe
+
+Open **Options → The Life and Death of a Universe**. Move through formation,
+duration, destruction and emptiness on a scale of eighty intermediate kalpas.
+Choose cycle 8 and follow the flood through to the beginning of cycle 9.
+Compare the surviving heavens with those at the start of cycle 1, after wind.
+
+The [guide to the cycle](docs/COSMIC-CYCLE-SOURCES.md) explains the chronology
+and its sources. A separate [study of textual proportions](docs/COMPARATIVE-PROPORTIONS.md)
+compares those measurements with [the illustrated model](docs/ILLUSTRATED-MEASUREMENTS.md).
+The model retains its illustrated proportions.
+
 ## Files
 
 | file | what it is |

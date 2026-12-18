@@ -1,3 +1,7 @@
+import { momentAt, advance, nextOf, endingOf, previousOf } from './cosmic-cycle.js';
+import { createCycleEffects } from './cycle-effects.js';
+import { createCyclePanel } from './cycle-panel.js';
+
 // The three catastrophes are separate cycles; each stops below its dhyāna boundary.
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const smooth = x => { const t = clamp(x); return t * t * (3 - 2 * t); };
@@ -33,20 +37,15 @@ export function endingState(kind, progress) {
   return { kind, progress: p, suns, empty, title, copy, loss: smooth((p - .69) / .27), heat: kind === 'fire' ? smooth((p - .44) / .34) : 0, dry: kind === 'fire' ? smooth((p - .35) / .22) : 0 };
 }
 export function createWorldEnding(THREE, { scene, world, radius, floor, invalidate, begin, frame, finish, sound = null }) {
-  const panel = document.createElement('aside');
-  panel.className = 'world-ending card'; panel.hidden = true;
-  panel.setAttribute('aria-label', 'World endings presentation');
-  panel.innerHTML = `<div class="world-ending-head"><h2>How a world ends</h2><button class="btn" type="button" data-ending="close" aria-label="Close world endings">×</button></div>
-    <div class="world-ending-types" role="group" aria-label="Choose a world ending"><button class="btn" type="button" data-ending="fire">Seven suns</button><button class="btn" type="button" data-ending="water">Water</button><button class="btn" type="button" data-ending="wind">Wind</button></div>
-    <p class="world-ending-stage" role="status" aria-live="polite"></p><p class="world-ending-copy"></p>
-    <div class="world-ending-controls"><button class="btn" type="button" data-ending="play">Play</button><input type="range" min="0" max="1000" value="0" aria-label="World ending timeline"><button class="btn" type="button" data-ending="restart">Restart</button></div>
-    <p class="world-ending-source">Separate world cycles · <a href="https://suttacentral.net/an7.66/en/sujato" target="_blank" rel="noopener noreferrer">Seven Suns, AN 7.66</a> · Abhidharmakośa III.100–102. Illustrative timing and effects.</p>`;
-  document.querySelector('.overlay').append(panel);
-  const slider = panel.querySelector('input'), play = panel.querySelector('[data-ending="play"]');
-  const heading = panel.querySelector('.world-ending-stage'), copy = panel.querySelector('.world-ending-copy');
+  let cycle = 2, position = 0, kind = 'fire', effects, openingBoundary, bottom;
+  let playing = false, raf = null, last = 0, visibleBefore = true, active = false;
+  let viewpoint = '', returnFocus = null;
+  const {panel, play, update} = createCyclePanel({
+    seek, toggle: () => playing ? pause() : start(), close, choose,
+    next: () => choose(nextOf(cycle), 0)
+  });
   let group = null, model = null, objects = [], allocatedMaterials = [], allocatedGeometry = [], textures = [], instances = [];
   let suns = [], flames = null, smoke = null, flood = null, waterSurface = null, waves = [], wind = [], debris = null, boundary = 3;
-  let kind = 'fire', progress = 0, playing = false, raf = null, last = 0, visibleBefore = true, active = false;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const material = opts => { const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...opts }); allocatedMaterials.push(m); return m; };
   const geometry = g => { allocatedGeometry.push(g); return g; };
@@ -92,19 +91,47 @@ export function createWorldEnding(THREE, { scene, world, radius, floor, invalida
   };
   const build = () => {
     group = new THREE.Group(); group.name = 'world_ending_presentation';
-    model = world.clone(true); model.visible = true; group.add(model);
+    // Omit the dormant game and offering models. In particular, never copy
+    // their player textures or asynchronously loaded sculptures.
+    model = world.clone(false);
+    for (const child of world.children) {
+      if (child.visible && !child.userData.pickOnly) model.add(child.clone(true));
+    }
+    model.visible = true; group.add(model);
     model.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(world.getObjectByName(ENDINGS[kind].boundary) || world);
-    boundary = bounds.isEmpty() ? 3 : bounds.min.y;
     const box = new THREE.Box3(), c = new THREE.Vector3(), materialCache = new Map();
+    const heights = new Map();
+    const base = name => {
+      if (!heights.has(name)) heights.set(name, box.setFromObject(model.getObjectByName(name)).min.y);
+      return heights.get(name);
+    };
+    const level = type => base(ENDINGS[type].boundary);
+    boundary = level(kind);
+    openingBoundary = level(endingOf(previousOf(cycle)));
+    bottom = {goldBottom:base('golden_ground'), waterBottom:base('water_mandala'), windBottom:base('wind_mandala')};
+    effects = createCycleEffects(THREE, {group, radius, floor, boundary, ...bottom});
     model.traverse(o => {
       o.raycast = () => {};
       if (o.isInstancedMesh) instances.push(o);
-      if (!o.isMesh && !o.isSprite && !o.isPoints) return;
+      if (!o.isMesh && !o.isSprite && !o.isPoints && !o.isLine) return;
+      if (o.userData.pickOnly) { o.visible = false; return; }
       box.setFromObject(o); box.getCenter(c);
       const below = c.y < boundary, water = /sea|ocean/.test(o.name);
+      // Give a whole celestial palace one reveal time, including its bank
+      // and every small detail. Keep the previous and next limits distinct.
+      let root = o;
+      while (root.parent !== model) root = root.parent;
+      const name = o.name || root.name;
+      const sun = /^(sun|moon)$/.test(name);
+      const layer = root.name.startsWith('heaven_') ? 'sky' :
+        name === 'wind_mandala' ? 'wind' : name === 'water_mandala' ? 'water' :
+        name === 'golden_ground' ? 'gold' : sun ? 'sun' : water ? 'sea' :
+        /^meru_|^range_|^cakravada_/.test(name) ? 'mountain' :
+        /^(hell_|cold_|preta_|naraka_)/.test(name) ? 'below' : 'land';
+      const intact = c.y >= openingBoundary;
+      const skyY = layer === 'sky' ? base(root.name) : 0;
       const ms = (Array.isArray(o.material) ? o.material : [o.material]).map(m => {
-        const key = m.uuid + ':' + below + ':' + water + (kind === 'water' ? ':' + c.y.toFixed(2) : '');
+        const key = [m.uuid,layer,below,intact,layer === 'sky' ? root.name : '',kind === 'water' ? c.y : ''].join('|');
         if (!materialCache.has(key)) {
           const n = m.clone(); n.transparent = true;
           materialCache.set(key, n); allocatedMaterials.push(n);
@@ -113,7 +140,9 @@ export function createWorldEnding(THREE, { scene, world, radius, floor, invalida
       });
       o.castShadow = false; o.receiveShadow = false;
       o.material = Array.isArray(o.material) ? ms : ms[0];
-      objects.push({ o, materials: ms, opacities: ms.map(m => m.opacity), colours: ms.map(m => m.color?.clone()), p: o.position.clone(), s: o.scale.clone(), y: c.y, water, sun: /^sun|^moon/.test(o.name), below });
+      objects.push({ o, materials: ms, opacities: ms.map(m => m.opacity), colours: ms.map(m => m.color?.clone()),
+        p: o.position.clone(), s: o.scale.clone(), visible: o.visible, y: c.y, water, sun, below, layer, intact,
+        skyStart: layer === 'sky' ? .02 + .08 * (1-clamp((skyY-.93)/(openingBoundary-.93))) : 0 });
     });
     const map = glow();
     for (let i=0;i<7;i++) {
@@ -159,30 +188,62 @@ export function createWorldEnding(THREE, { scene, world, radius, floor, invalida
     world.visible=false; scene.add(group);
   };
   const transform = new THREE.Object3D(), fireTint = new THREE.Color(0xfb5417);
-  const render = () => {
-    const s = endingState(kind, progress); panel.dataset.ending = kind; panel.dataset.suns = String(s.suns); panel.dataset.empty = String(s.empty);
-    if (heading.dataset.source !== s.title) { heading.textContent = s.title; heading.dataset.source = s.title; }
-    if (copy.dataset.source !== s.copy) { copy.textContent = s.copy; copy.dataset.source = s.copy; }
-    slider.value = String(Math.round(progress*1000));
+  function renderWorld(m, s) {
+    const { phase, visual: t, progress } = m;
+    const forming = phase === 'formation', ruin = m.catastrophe;
+    const waterTop = floor + smooth((progress-.08)/.78)*(boundary-floor);
+    const orbit = Math.PI*2 * (phase === 'duration' ? m.t*4 : phase === 'destruction' ? Math.min(1,t/.18) : 0);
     for (const x of objects) {
       const {o} = x;
-      const waterTop = floor + smooth((progress-.08)/.78)*(boundary-floor);
       const immersion = kind === 'water' ? smooth((waterTop-x.y)/.3)*smooth((progress-.22)/.4) : 0;
       const loss = x.below ? Math.max(s.loss, immersion) : 0;
       o.position.copy(x.p); o.scale.copy(x.s);
-      if (x.sun) { o.visible=false; continue; }
-      const fade = 1 - (x.water && kind==='fire' ? Math.max(loss,s.dry) : loss);
-      x.materials.forEach((m,i) => {
-        m.opacity = x.opacities[i]*fade;
-        if (m.uniforms?.uFade) m.uniforms.uFade.value = fade;
-        if (m.color && x.colours[i]) { m.color.copy(x.colours[i]); if(kind==='fire' && x.below && !x.water) m.color.lerp(fireTint,s.heat*.6); }
+      let fade = 1 - (x.water && kind==='fire' ? Math.max(loss,s.dry) : loss);
+      if (forming && !x.intact) {
+        switch (x.layer) {
+          case 'sky': fade = smooth((t-x.skyStart)/.07); break;
+          case 'wind': fade = smooth((t-.05)/.13); break;
+          case 'water': fade = smooth((t-.18)/.18); break;
+          case 'gold': fade = smooth((t-.36)/.12); break;
+          case 'mountain': fade = smooth((t-.50)/.16); break;
+          case 'sea': fade = smooth((t-.55)/.12); break;
+          case 'land': fade = smooth((t-.615)/.105); break;
+          case 'sun': fade = smooth((t-.87)/.06); break;
+          case 'below': fade = smooth((t-.95)/.05); break;
+        }
+        // Build upwards from the lower face. Keep the original proportions
+        // of the finished model and avoid scaling nested palace components.
+        if (['wind','water','gold','mountain'].includes(x.layer)) {
+          const anchor = { wind:bottom.windBottom, water:bottom.waterBottom, gold:bottom.goldBottom, mountain:floor }[x.layer];
+          o.scale.y *= Math.max(.001,fade);
+          o.position.y = anchor + (x.p.y-anchor)*fade;
+        }
+      }
+      if (x.sun) {
+        if (ruin && kind === 'fire') fade = 0;
+        else if (orbit) o.position.applyAxisAngle(vertical,-orbit);
+      }
+      o.visible = x.visible && fade > .002;
+      if (!o.visible) continue;
+      x.materials.forEach((mat,i) => {
+        mat.opacity = x.opacities[i]*fade;
+        if (mat.uniforms?.uFade) mat.uniforms.uFade.value = fade;
+        if (mat.color && x.colours[i]) {
+          mat.color.copy(x.colours[i]);
+          if (ruin && kind==='fire' && x.below && !x.water) mat.color.lerp(fireTint,s.heat*.6);
+        }
       });
-      if (x.below && kind==='wind') {
+      if (ruin && x.below && kind==='wind') {
         const a=progress*14+x.y*5, displacement=smooth((progress-.2)/.75)*radius*.9;
         o.position.x+=Math.sin(a)*displacement; o.position.z+=Math.cos(a)*displacement; o.position.y+=loss*.45;
         o.scale.multiplyScalar(1-loss*.6);
       }
-      o.visible = fade > .002 && x.o.userData.endingOriginalVisible !== false;
+    }
+    effects.update(phase,t,forming ? openingBoundary : boundary);
+    if (!ruin) {
+      flames.visible=smoke.visible=debris.visible=flood.visible=waterSurface.visible=false;
+      for (const set of [suns,waves,wind]) for (const o of set) o.visible=false;
+      return;
     }
     suns.forEach((sun,i)=> {
       sun.visible=kind==='fire' && i<s.suns && !s.empty;
@@ -211,7 +272,6 @@ export function createWorldEnding(THREE, { scene, world, radius, floor, invalida
     }
     flames.instanceMatrix.needsUpdate=smoke.instanceMatrix.needsUpdate=debris.instanceMatrix.needsUpdate=true;
     flood.visible=kind==='water' && progress>.08 && !s.empty;
-    const waterTop = floor + smooth((progress-.08)/.78)*(boundary-floor);
     flood.position.y=(floor+waterTop)/2;flood.scale.y=Math.max(.001,waterTop-floor);flood.material.opacity=.07*emptyFade;
     waterSurface.visible=flood.visible; waterSurface.position.y=waterTop;
     waterSurface.material.uniforms.opacity.value=.65*emptyFade;
@@ -219,38 +279,97 @@ export function createWorldEnding(THREE, { scene, world, radius, floor, invalida
     waves.forEach((w,i)=>{w.visible=flood.visible;w.position.y=waterTop+.02*Math.sin(i+progress*70);w.material.opacity=.5*emptyFade;w.scale.setScalar(1+.04*Math.sin(i+progress*40));});
     wind.forEach((w,i)=>{w.visible=kind==='wind' && progress>.05 && !s.empty;w.rotation.y=progress*(10+i*.08);w.material.opacity=(.12+.15*smooth(progress*4))*emptyFade;});
     debris.visible=kind==='wind' && progress>.2 && !s.empty;debris.material.opacity=emptyFade;
+  }
+  const vertical = new THREE.Vector3(0,1,0);
+  function render() {
+    const m = momentAt(position,cycle);
+    const s = endingState(kind,m.progress);
+    update(m, s, ENDINGS[kind].spared, playing);
+    renderWorld(m,s);
     invalidate();
-    sound?.update(kind, progress, playing && !document.hidden);
-  };
+    // Only an actual catastrophe gets its noise beds and terminal bowl.
+    if (m.catastrophe) sound?.update(kind,m.progress,playing && !document.hidden);
+    else if (sounding) sound?.stop();
+    sounding = m.catastrophe;
+    const shot = m.k<1 ? 'foundation' : m.k<59 ? 'world' : m.k<60 ? 'ending' : 'empty';
+    if (viewpoint !== shot) { viewpoint = shot; reframe(); }
+  }
+  let sounding = false;
+  function reframe() {
+    if (active) frame({boundary, kind, shot:viewpoint});
+  }
   const dispose = () => {
+    effects?.dispose(); effects = null;
     if(group) scene.remove(group);
     instances.forEach(o=>o.dispose());
     allocatedMaterials.forEach(m=>m.dispose()); allocatedGeometry.forEach(g=>g.dispose()); textures.forEach(t=>t.dispose());
     group=model=null;objects=[];allocatedMaterials=[];allocatedGeometry=[];textures=[];instances=[];suns=[];waves=[];wind=[];
   };
-  const pause = () => {playing=false;if(raf!==null)cancelAnimationFrame(raf);raf=null;play.textContent='Play';play.setAttribute('aria-pressed','false');sound?.update(kind,progress,false);};
-  const loop = now => {
-    if(!playing)return;
-    if(document.hidden){last=now;raf=requestAnimationFrame(loop);return;}
-    const dt=Math.max(0,Math.min(100,now-last));
-    progress=clamp(progress+dt/ENDINGS[kind].duration);
-    last=now;render();if(progress>=1)pause();else raf=requestAnimationFrame(loop);
-  };
-  const start = () => { if(progress>=1)progress=0;playing=true;last=performance.now();play.textContent='Pause';play.setAttribute('aria-pressed','true');raf=requestAnimationFrame(loop); };
-  const choose = value => {
-    pause();kind=Object.hasOwn(ENDINGS,value)?value:'fire';progress=0;dispose();build();
-    // A clone keeps the world's persistent materials and visibility untouched.
-    model.traverse(o=>{if(o.isMesh||o.isSprite||o.isPoints)o.userData.endingOriginalVisible=o.visible;});
-    panel.querySelectorAll('.world-ending-types button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ending===kind)));
-    render();frame({ boundary, kind });if(!reduced())start();
-  };
-  const close = () => {if(!active)return;pause();sound?.stop();dispose();world.visible=visibleBefore;active=false;panel.hidden=true;document.body.classList.remove('world-ending-view');invalidate();finish();};
-  panel.addEventListener('click',e=>{
-    const action=e.target.closest('[data-ending]')?.dataset.ending;if(!action)return;
-    if(action==='close')close();else if(Object.hasOwn(ENDINGS,action))choose(action);else if(action==='play')playing?pause():start();else if(action==='restart'){progress=0;pause();render();if(!reduced())start();}
+  function halt() {
+    playing = false;
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+  }
+  function pause() {
+    halt();
+    if (active) render();
+  }
+  function loop(now) {
+    if (!playing) return;
+    if (document.hidden) return pause();
+    position = advance(position,Math.min(250,now-last),ENDINGS[kind].duration);
+    last = now;
+    if (position >= 80) halt();
+    render();
+    if (playing) raf=requestAnimationFrame(loop);
+  }
+  function start() {
+    if (playing || document.hidden) return;
+    if (position >= 80) position=0;
+    playing=true; last=performance.now(); render();
+    raf=requestAnimationFrame(loop);
+  }
+  function seek(k, keepPlaying=false) {
+    if (!keepPlaying) halt();
+    position=k; render();
+  }
+  function choose(n, k=position) {
+    halt();
+    if (!model || endingOf(n)!==kind || endingOf(previousOf(n))!==endingOf(previousOf(cycle))) {
+      dispose();
+      cycle=n; kind=endingOf(n); viewpoint='';
+      build();
+    }
+    cycle=n;
+    seek(k);
+  }
+  function close() {
+    if (!active) return;
+    halt(); sound?.stop(); sounding=false;
+    dispose(); world.visible=visibleBefore; active=false; panel.hidden=true;
+    document.body.classList.remove('world-ending-view');
+    invalidate(); finish();
+    if (returnFocus?.getClientRects().length) returnFocus.focus({preventScroll:true});
+    returnFocus=null;
+  }
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden && active) pause(); });
+  window.addEventListener('pagehide',()=>{ if (active) pause(); });
+  document.addEventListener('keydown',e=>{
+    if (!active || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key==='Escape') { e.preventDefault(); close(); }
+    else if (e.key.toLowerCase()==='p' && !e.target.closest('input,select,textarea')) {
+      e.preventDefault(); playing ? pause() : start();
+    }
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)sound?.update(kind,progress,false);});
-  slider.addEventListener('input',()=>{pause();progress=Number(slider.value)/1000;render();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close();}});
-  return {get active(){return active;},reframe(){if(active)frame({boundary,kind});},open(value='fire'){if(active){choose(value);return;}begin();visibleBefore=world.visible;active=true;panel.hidden=false;document.body.classList.add('world-ending-view');choose(value);play.focus({preventScroll:true});},close};
+  const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(reframe) : null;
+  resize?.observe(panel);
+  return {get active(){return active;}, reframe, open(trigger) {
+    if (active) { play.focus({preventScroll:true}); return; }
+    returnFocus=trigger || document.activeElement;
+    begin(); visibleBefore=world.visible; active=true; panel.hidden=false; panel.scrollTop=0;
+    document.body.classList.add('world-ending-view');
+    choose(cycle,0);
+    play.focus({preventScroll:true});
+    if (!reduced()) start();
+  },close};
 }

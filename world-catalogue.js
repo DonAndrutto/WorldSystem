@@ -66,12 +66,15 @@ def('about_yojana', {
 });
 def('about_time', {
   t: 'Kalpas', tib: 'bskal pa', meta: 'The measures of time in this model',
-  f: [['Intermediate kalpa', 'antarakalpa — one rise and fall of lifespan'],
+  f: [['Intermediate kalpa', 'antarakalpa · one eightieth of a great kalpa'],
       ['Great kalpa', '80 intermediate kalpas'],
-      ['Its four phases', 'creation, duration, destruction, void — 20 each']],
-  b: ['Lifespans above the desire realm are given in kalpas, and the word carries two magnitudes. An intermediate kalpa is one cycle in which human life falls from countless years to ten and rises again. Eighty of them make a great kalpa, which is the full life of a world system: twenty intermediate kalpas of forming, twenty of standing, twenty of destruction, twenty of emptiness.',
-      'The Kośa notes that from Parīttābha upward the kalpas counted are great kalpas; in the first dhyāna below it, halves. Across a cycle of sixty-four great kalpas, a world system is destroyed fifty-six times by fire, seven times by water, and once by wind.'],
-  src: 'Abhidharmakośa III.89–102'
+      ['Its four phases', 'formation, duration, destruction and emptiness · 20 each']],
+  b: ['It takes one intermediate kalpa for a world to form and nineteen for its inhabitants to arrive. At the other end of its life the order reverses. The inhabitants leave over nineteen intermediate kalpas and the world itself disappears in one.',
+      'Between these two phases the world endures for twenty intermediate kalpas. In Jambudvīpa the length of a human life marks their passage. In the first interval it falls from an immeasurable span to ten years. In each of the next eighteen it rises to 80,000 years and falls to ten. In the last it only rises, reaching 80,000 years. All twenty intervals are equally long.',
+      'After the world disappears, twenty more intermediate kalpas pass before the first winds of a new world stir. This interval of emptiness completes the great kalpa.',
+      'The lifespan of a god in the form realm is given in kalpas. From Parīttābha upwards the unit is a great kalpa. In the heavens of the first dhyāna it means half as much. Thus Mahābrahmā lives for 1½ kalpas, or 60 intermediate kalpas.'],
+  rel: ['about_destruction', 'continent_jambudvipa', 'heaven_mahabrahma', 'heaven_parittabha'],
+  src: 'Abhidharmakośa III.78, 81, 89–93 and commentary'
 });
 
 /* — Meru ——————————————————————————————————————————————————————— */
@@ -210,12 +213,12 @@ def('meru_summit_platform', {
 def('sudarshana_city', {
   t: 'Sudarśana', tib: 'lta na sdug', en: 'lovely to look upon', k: '2,500 square',
   meta: 'The city on the summit',
-  f: [['Extent', '2,500 yojanas square'], ['Walls', 'gold, two and a half yojanas high'],
+  f: [['Extent', '2,500 yojanas square'], ['Walls', 'gold, 1½ yojanas high in Kongtrul’s account, 2½ in Chim Jampaiyang’s'],
       ['Ground', 'of a hundred and one colours, soft to the foot'],
       ['Hall', 'Sudharmā, where the gods take counsel']],
   b: ['The city at the centre of Meru\'s summit, with a thousand gates and a golden wall. Its ground yields under the foot like cotton and rises again. The assembly hall Sudharmā stands outside it, where Śakra and the thirty-two gods deliberate and where, the commentaries say, the dharma is heard among the gods.',
       'Drawn far above true scale: 2,500 yojanas is a thirty-second part of the summit\'s width. The wall is drawn with its four gates and the four parks are drawn outside it, one to each side, as the Kośa places them.'],
-  src: AK
+  src: 'Abhidharmakośa III.65–67 · Kongtrul, Myriad Worlds, p. 32 · Chim Jampaiyang, Ornament of Abhidharma I, p. 471'
 });
 def('vaijayanta', {
   t: 'Vaijayanta', tib: 'rnam par rgyal ba', en: 'the victorious', k: '250 square',
@@ -304,7 +307,7 @@ def('golden_ground', {
   f: [['Thickness', '320,000 yojanas'], ['Diameter', '1,203,450 yojanas'],
       ['Substance', 'gold, formed as the surface of the water hardened']],
   b: ['Meru, the ranges, the seas and the continents all stand on a disc of gold 320,000 yojanas thick. It was not made separately: as the world formed, wind churned the water and its upper part set into gold, as cream sets on hot milk. The hells lie inside it, beneath our continent.',
-      'Drawn compressed; at true thickness it would be sixteen times Meru\'s visible height.'],
+      'The model flattens this disc. In the text its thickness is four times the height of Meru above the water.'],
   src: AK
 });
 def('water_mandala', {
@@ -330,7 +333,7 @@ def('continent_jambudvipa', {
   t: 'Jambudvīpa', tib: '\'dzam bu\'i gling', en: 'the rose-apple continent', k: 'ours',
   meta: 'South · trapezoidal · lapis blue',
   f: [['Shape', 'trapezoid — 2,000 yojanas on three sides, 3½ on the southern edge'],
-      ['Human lifespan', 'unfixed: countless years at a kalpa\'s beginning, ten at its end'],
+      ['Human lifespan', 'variable, from an immeasurable span down to ten years'],
       ['Human height', 'three and a half to four cubits'],
       ['Treasure', 'the wish-granting tree'],
       ['At its centre', 'the Vajrāsana, the diamond seat'],
@@ -659,17 +662,20 @@ def('humans', {
 });
 
 def('about_destruction', {
-  t: 'How a world ends', meta: 'The four phases of a great kalpa', k: '80 kalpas',
-  f: [['Order of ruin', 'the hells empty first, then the animals and pretas, then the continents'],
-      ['By fire', 'seven suns appear; everything up to the first dhyāna burns'],
-      ['By water', 'after seven destructions by fire, one by water, up through the second dhyāna'],
-      ['By wind', 'after seven by water and seven more by fire, one by wind, up through the third dhyāna'],
-      ['Untouched', 'the entire fourth dhyāna (including the pure abodes) and the formless absorptions'],
-      ['Then', 'twenty intermediate kalpas of emptiness, and a new world forms']],
-  b: ['A world system lasts one great kalpa and is undone in the same order in which it was made, from the bottom up. No new being is born in hell; those already there finish their term and the hells stand empty. Then the animals and pretas, then the human beings of the continents, then the gods of the mountain and the heavens above it.',
-      'Seven suns rise in turn, drying the rivers, then Anavatapta, then the great ocean, and at last Meru itself burns to nothing. Everything below the second dhyāna is consumed. The Kośa gives the cycle of sixty-four destructions exactly: seven by fire followed by one by water, repeated seven times, then seven more by fire and a final sixty-fourth by wind — and the entire fourth dhyāna above is never destroyed at all.'],
-  rel: ['about_time', 'heaven_abhasvara', 'heaven_shubhakritsna', 'heaven_brihatphala'],
-  src: 'Abhidharmakośa III.90–102'
+  t: 'The Life and Death of a Universe', en: 'How a world ends and another begins', meta: 'The four phases of a great kalpa', k: '1 great kalpa',
+  f: [['Formation · 1–20', 'the world takes shape, then beings take birth in it'],
+      ['Duration · 21–40', 'human lifespans rise and fall in Jambudvīpa'],
+      ['Destruction · 41–60', 'the realms empty, then fire, water or wind destroys them'],
+      ['Emptiness · 61–80', 'space remains where the world stood']],
+  b: ['A faint wind stirs in space, set in motion by the collective karma of beings. The celestial dwellings appear, from Brahmā’s palace down to the heaven of Yāma. Below them the winds gather into a disc strong enough to hold the rain. As the wind churns the water, gold forms on its surface like cream on milk. On this ground rise Meru, the seven mountain ranges and the continents.',
+      'The palaces stand empty at first. After a world has burned, a being who dies in Ābhāsvara takes birth in Brahmā’s palace. Others follow, filling the realms from the highest vacant heaven downwards.',
+      'The first humans fly through the air, live on joy and shine by their own light. Then one of them smells the essence of the earth and tastes it. It is as sweet as honey. The others taste it too. Their bodies grow heavy and their light fades. In the darkness the sun and moon appear.',
+      'The first birth in the hells marks the end of formation. For twenty intermediate kalpas the world endures. On our continent a human life, once too long to measure, dwindles to ten years. Eighteen times it lengthens to 80,000 years and falls back to ten. One last rise brings it to 80,000 again.',
+      'Destruction begins when births in the hells cease. The hells empty first. Animals, pretas, humans and finally the gods of the affected heavens take birth elsewhere.',
+      'In a cycle that ends in fire, seven suns appear in succession. By the time the second sun rises, there is no one left here to see it. The rivers dry up, then Lake Anavatapta, then the ocean. Meru goes up in smoke and flames. Fire consumes everything below the second dhyāna. In other cycles water floods everything below the third dhyāna, or wind scatters everything below the fourth. The fourth dhyāna and the formless absorptions are beyond the reach of all three.',
+      'The Kośa groups 64 great kalpas into eight sets of eight. In each set seven worlds burn. Water destroys the eighth world in the first seven sets, wind in the last. That makes 56 destructions by fire, seven by water and one by wind. Each time, twenty intermediate kalpas pass with empty space where the world stood. Then the winds stir again.'],
+  rel: ['about_time', 'wind_mandala', 'water_mandala', 'golden_ground', 'heaven_abhasvara', 'heaven_shubhakritsna', 'heaven_anabhraka'],
+  src: 'Abhidharmakośa III.45–50, 90–93, 97–102 and commentary · Seven Suns, AN 7.66'
 });
 def('about_thousandfold', {
   t: 'A thousand worlds', meta: 'What lies beyond the iron rim', k: '10⁹ systems',

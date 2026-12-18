@@ -392,6 +392,9 @@ for (const lang of ['en', 'pl']) {
   // every line of the verse that says something. The two mantras are said as
   // they are written, and so is the phonetic Tibetan under every line.
   const box = await import('../world-catalogue.js');
+  const walls = box.E.sudarshana_city.f.find(([name]) => name === 'Walls')[1];
+  assert.match(tr(walls), /1½.*Kongtrula.*2½.*Czim/);
+  assert.match(tr(box.E.golden_ground.b.at(-1)), /czterokrotnej/);
   assert.equal(box.VERSE.length, 27, 'the whole offering, line by line');
   for (const [, , english] of box.VERSE) {
     if (/^o\u1e43 /.test(english)) continue;              // a mantra is not translated

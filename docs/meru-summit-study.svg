@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 602" width="1080" height="602" role="img" aria-labelledby="title desc">
+  <title id="title">How much of Meru’s summit does the city occupy?</title>
+  <desc id="desc">Each summit is drawn the same width. The golden square is Sudarśana and the dark square at its centre is the palace. The city spans 3.125 percent of the summit in the main reading, 12.5 percent in the alternative reading, and 73.17 percent in the illustrated model.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" fill="none" stroke="#64818b" stroke-width="1" opacity=".65"/>
+    </pattern>
+    <g id="summit">
+      <path fill="#214351" d="M0 0h256v256H0z"/>
+      <path fill="url(#grid)" stroke="#b8d4d6" d="M0 0h256v256H0z"/>
+      <path stroke="#e3bd78" fill="none" stroke-width="2" d="M0 15V0H15M241 0H256V15M256 241V256H241M15 256H0V241"/>
+    </g>
+    <g id="city">
+      <path d="M-50-50h100v100H-50z" fill="#f1c27a"/>
+      <path d="M-5-5h10v10H-5z" fill="#733729"/>
+    </g>
+  </defs>
+  <rect width="1080" height="602" fill="#102935"/>
+  <g fill="#f7f1de" font-family="Georgia, 'Times New Roman', serif">
+    <text x="52" y="64" font-size="38">How much of Meru’s summit does the city occupy?</text>
+    <g font-family="Arial, sans-serif" font-size="18" fill="#c2d6d9">
+      <text x="54" y="102">Each plan fits the summit to the same square.</text>
+      <rect x="697" y="88" width="15" height="15" fill="#f1c27a"/>
+      <text x="723" y="102">City</text>
+      <rect x="800" y="88" width="15" height="15" fill="#733729" stroke="#f1c27a"/>
+      <text x="826" y="102">Palace</text>
+    </g>
+    <path stroke="#496675" d="M54 128H1026M54 532H1026"/>
+    <g text-anchor="middle">
+      <g transform="translate(72 200)">
+        <text x="128" y="-23" font-size="24">Kośa · principal reading</text>
+        <use href="#summit"/>
+        <!-- 256 × 2,500 / 80,000 = 8 -->
+        <use href="#city" transform="translate(128 128) scale(.08)"/>
+        <text x="128" y="291" font-size="24" fill="#f1c27a">3.125%</text>
+        <text x="128" y="317" font-family="Arial, sans-serif" font-size="17">2,500 / 80,000 yojanas</text>
+      </g>
+      <g transform="translate(412 200)">
+        <text x="128" y="-23" font-size="24">Bhāṣya · variant</text>
+        <use href="#summit"/>
+        <!-- 256 × 2,500 / 20,000 = 32 -->
+        <use href="#city" transform="translate(128 128) scale(.32)"/>
+        <text x="128" y="291" font-size="24" fill="#f1c27a">12.5%</text>
+        <text x="128" y="317" font-family="Arial, sans-serif" font-size="17">2,500 / 20,000 yojanas</text>
+      </g>
+      <g transform="translate(752 200)">
+        <text x="128" y="-23" font-size="24">Illustrated model</text>
+        <use href="#summit"/>
+        <!-- In the model, city and hall have different relative widths. -->
+        <rect x="34.341463" y="34.341463" width="187.317074" height="187.317074" fill="#f1c27a"/>
+        <rect x="57.756098" y="57.756098" width="140.487804" height="140.487804" fill="#733729"/>
+        <text x="128" y="291" font-size="24" fill="#f1c27a">73.17%</text>
+        <text x="128" y="317" font-family="Arial, sans-serif" font-size="17">0.120 / 0.164 scene units</text>
+      </g>
+    </g>
+    <g font-family="Arial, sans-serif" font-size="16" fill="#c2d6d9">
+      <text x="54" y="560">Percentages compare side lengths. Each grid step spans one eighth of the summit.</text>
+      <text x="54" y="582">Dergé Tengyur, Ku, D4090 149b.2–7   ·   WorldSystem a265ff2, nominal footprints</text>
+    </g>
+  </g>
+</svg>
