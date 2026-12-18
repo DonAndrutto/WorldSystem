@@ -1,5 +1,6 @@
 // Real saved throws, current tally, UI language changes and a full reload.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import { chromium } from 'playwright';
 import { createGame } from '../rebirth-game.js';
 import { TRAP_QUOTA_NOTE64 } from '../rebirth-board.js';
@@ -37,7 +38,7 @@ try {
   }, face);
   await page.goto(process.env.WORLDSYSTEM_URL || 'http://127.0.0.1:4175/');
   await page.waitForFunction(() => window.WorldSystemReady);
-  await page.locator('.app-intro').waitFor({ state: 'hidden' });
+  await enterWorld(page);
   await page.locator('[data-menu=mode]>summary').click();
   await page.locator('[data-mode=game]').click();
   await roll(3); // no destination on 33
@@ -64,6 +65,7 @@ try {
   assert.match(await facts.textContent(), /1\/1 · Już zebrane/);
   await page.reload();
   await page.waitForFunction(() => window.WorldSystemReady && document.querySelector('.feed li')?.textContent.includes('koniec tury'));
+  await enterWorld(page);
   assert.deepEqual(await saved(), state, 'a page reload never advances a completed throw');
   assert.deepEqual(await log(), polish, 'the restored feed matches live throws in Polish');
   assert.equal(polish.length, 60);

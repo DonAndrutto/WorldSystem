@@ -1,5 +1,6 @@
 // Run against a local server with WORLDSYSTEM_PLAYWRIGHT pointing to Playwright.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const engines = createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -26,7 +27,7 @@ try {
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
     await page.waitForFunction(()=>window.WorldSystemReady, {}, {timeout:30000});
-    await page.locator('.app-intro').waitFor({state:'hidden'});
+    await enterWorld(page);
     await page.locator('[data-menu=mode]>summary').click();
     await page.locator('[data-mode=game]').click();
     // The board intentionally requests portrait on landscape phones. Test its

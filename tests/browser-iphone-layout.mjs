@@ -13,6 +13,7 @@
 //   844 × 390 with a notch          the brand, Options and the throw stood under the notch and the corners
 // This is Chromium at those viewports, with touch. It is not Safari, and not a phone.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const engines = createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -36,7 +37,7 @@ async function open(width, height, language) {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base);
   await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
-  await page.locator('.app-intro').waitFor({state:'hidden', timeout:30000}).catch(() => {});
+  await enterWorld(page);
   return {context, page, errors};
 }
 const mode = async (page, id) => { await page.locator('[data-menu=mode]>summary').click(); await page.locator('[data-mode=' + id + ']').click(); };

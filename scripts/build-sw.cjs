@@ -34,6 +34,7 @@ const SHELL = [
   ['locales', /\.js$/],                       // language packs loaded by the page
   ['vendor', /\.js$/, { deep: true }],        // three.js, vendored beside them
   ['assets/fonts', /\.(css|woff2)$/],
+  'assets/entry/meru.webp', 'assets/entry/meru.mp4',
   ['assets/offerings', /\.webp$/],            // the three offering sheets
   ['assets/rebirth', /\.webp$/],              // the board's field and traveler sheets
   ['assets/modes', /\.webp$/],

@@ -1,6 +1,7 @@
 // Optional real-browser suite: install playwright, serve the repo, then run
 // WORLDSYSTEM_URL=http://127.0.0.1:4174 node tests/browser-ui.mjs
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -26,7 +27,7 @@ try {
     await page.goto(url);
     await page.waitForFunction(() => window.WorldSystemReady);
     assert.equal(await page.locator('.intro-mode').count(), 6);
-    await page.locator('.app-intro').waitFor({state:'hidden'});
+    await enterWorld(page);
     assert.ok(await page.locator('.app-header').evaluate(e=>e.scrollWidth<=e.clientWidth), 'header contents fit');
     assert.ok(await page.locator('.controls').evaluate(c=>[...c.querySelectorAll(':scope > .btn, .menu > .btn')].every(b=>b.scrollWidth<=b.clientWidth+1)), 'control bar labels fit');
     const mode = async id => {

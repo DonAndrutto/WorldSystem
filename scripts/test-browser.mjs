@@ -15,10 +15,10 @@ const site = output || await mkdtemp(join(tmpdir(), 'worldsystem-'));
 const types = {
   '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   '.webmanifest':'application/manifest+json', '.woff2':'font/woff2',
-  '.webp':'image/webp', '.png':'image/png', '.ico':'image/x-icon', '.md':'text/markdown'
+  '.mp4':'video/mp4', '.webp':'image/webp', '.png':'image/png', '.ico':'image/x-icon', '.md':'text/markdown'
 };
 const suites = [
-  'cosmic-cycle', 'reliability', 'game-history', 'game-display', 'main-fixes',
+  'entry', 'cosmic-cycle', 'reliability', 'game-history', 'game-display', 'main-fixes',
   'architecture-audio', 'sound-effects'
 ];
 

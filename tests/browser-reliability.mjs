@@ -1,5 +1,6 @@
 // Exercise the complete application, both with a working stage and with no GPU.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import { chromium } from 'playwright';
 import { E } from '../world-catalogue.js';
 import { MANSIONS } from '../lunar-mansions.js';
@@ -34,6 +35,7 @@ try {
     });
     await page.goto(url);
     await page.locator('.text-mode .index').waitFor();
+    await enterWorld(page);
     assert.equal(await page.locator('.app-intro').isVisible(), false);
     const ids = await page.locator('.index .row').evaluateAll(rows => rows.map(row => row.dataset.id));
     assert.deepEqual(new Set(ids), new Set(Object.keys(E)));
@@ -85,7 +87,7 @@ try {
   const {page, errors} = await open(1280);
   await page.goto(url);
   await page.waitForFunction(() => window.WorldSystemReady);
-  await page.locator('.app-intro').waitFor({state:'hidden'});
+  await enterWorld(page);
   await page.keyboard.press('m');
   await page.locator('[data-p=play]').waitFor();
   // Start within a verse shared by multiple heaps. A verse-only resume loses the position.

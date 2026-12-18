@@ -1,5 +1,6 @@
 // Serve the repository; run with WORLDSYSTEM_PLAYWRIGHT=/path/to/playwright node tests/astrology-browser.mjs.
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const pw=require(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -14,7 +15,7 @@ try {
   const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{localStorage.setItem('ws-language','en'); localStorage.setItem('ws-motion','0');});
   await page.goto(url); await page.waitForFunction(()=>window.WorldSystemReady);
-  await page.locator('.app-intro').waitFor({state:'hidden'});
+  await enterWorld(page);
   await page.keyboard.press('j');
   const city=page.locator('#jy-place'), list=page.locator('#jy-places');
   const choose=async(query,name)=>{

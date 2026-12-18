@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createRequire} from 'node:module';
@@ -15,7 +16,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error' && /THREE|shader|WebGL/i.test(m.text()))errors.push(m.text());});
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>window.WorldSystemReady,{},{timeout:90000});
-  await page.locator('.app-intro').waitFor({state:'hidden'});
+  await enterWorld(page);
   const mode=async id=>{await page.locator('[data-menu=mode] > summary').click();await page.locator('[data-mode='+id+']').click();};
   assert.equal(await page.locator('[data-language-flag]').textContent(),'🇬🇧');
   // Both script failures must leave an intact English app with a working retry.
@@ -33,7 +34,8 @@ try {
   await retry.click();
   await page.waitForFunction(()=>window.WorldSystemLocale.language==='pl');
   assert.equal(await page.locator('[data-language-flag]').textContent(),'🇵🇱');
-  await page.reload({waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>window.WorldSystemReady,{},{timeout:90000});await page.locator('.app-intro').waitFor({state:'hidden'});
+  await page.reload({waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>window.WorldSystemReady,{},{timeout:90000});
+  await enterWorld(page);
   await page.waitForFunction(()=>window.WorldSystemLocale.language==='pl');
   assert.equal(await page.locator('[data-language-flag]').textContent(),'🇵🇱');
   assert.equal(await page.locator('.app-help-label').textContent(),'Pomoc');

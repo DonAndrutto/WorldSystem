@@ -25,11 +25,13 @@
    current shelf or the runtime one, so old versions do not accumulate. */
 
 /* ── written by scripts/build-sw.cjs — do not edit below ─────────────── */
-const VERSION = 'fa59a7ffb051a093';
+const VERSION = 'a43d8d4915ca4536';
 const SHELL = [
   "app-chrome.css",
   "app-chrome.js",
   "apple-touch-icon.png",
+  "assets/entry/meru.mp4",
+  "assets/entry/meru.webp",
   "assets/fonts/eb-garamond-400-italic-latin-ext.woff2",
   "assets/fonts/eb-garamond-400-italic-latin.woff2",
   "assets/fonts/eb-garamond-400-normal-latin-ext.woff2",
@@ -104,6 +106,8 @@ const SHELL = [
   "cycle-pl.js",
   "docs/NAKSHATRA-ENGINE.md",
   "ending-sound.js",
+  "entry-screen.css",
+  "entry-screen.js",
   "favicon-32.png",
   "favicon.ico",
   "game-camera.js",

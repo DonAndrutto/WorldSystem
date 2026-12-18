@@ -15,6 +15,7 @@
 //   what is kept     the choice across a reload, a change of mode and a change of view
 //   what it cannot   change a throw, a move, a victory, or the save
 import assert from 'node:assert/strict';
+import { enterWorld } from './fixtures/entry.mjs';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const engines = createRequire(import.meta.url)(process.env.WORLDSYSTEM_PLAYWRIGHT || 'playwright');
@@ -46,7 +47,7 @@ async function open({width = 390, height = 844, language, prefs = {}, reducedMot
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base);
   await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
-  await page.locator('.app-intro').waitFor({state:'hidden', timeout:30000}).catch(() => {});
+  await enterWorld(page);
   return {context, page, errors};
 }
 async function enterGame(page) {
@@ -241,6 +242,7 @@ async function displayLayers() {
     assert.equal(await page.evaluate(() => localStorage.getItem('ws-game-display')), '{"v":1,"off":["names","links"]}');
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
+    await enterWorld(page);
     await enterGame(page);
     for (const layer of LAYERS) assert.equal(await page.locator('[data-display=' + layer + ']').getAttribute('aria-pressed'), String(!['names', 'links'].includes(layer)), layer + ' after a reload');
     assert.equal((await board(page)).names, false);
@@ -250,11 +252,13 @@ async function displayLayers() {
     await page.evaluate(() => localStorage.setItem('ws-game-display', '{broken'));
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
+    await enterWorld(page);
     for (const layer of LAYERS) assert.equal(await page.locator('[data-display=' + layer + ']').getAttribute('aria-pressed'), 'true', layer + ' with a damaged value');
     // and so is a later one that names a layer this page does not have
     await page.evaluate(() => localStorage.setItem('ws-game-display', '{"v":2,"off":["numbers","something-new"]}'));
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
+    await enterWorld(page);
     for (const layer of LAYERS) assert.equal(await page.locator('[data-display=' + layer + ']').getAttribute('aria-pressed'), String(layer !== 'numbers'));
     assert.deepEqual(errors, []);
     await context.close(); done('kept across a reload; damaged and newer values fall back safely');
@@ -473,6 +477,7 @@ async function displaySettingsAndPlay() {
     assert.equal(JSON.parse(await page.evaluate(key => localStorage.getItem(key), SESSION)).rolls.length, 17);
     await page.reload();
     await page.waitForFunction(() => window.WorldSystemReady, {}, {timeout:180000});
+    await enterWorld(page);
     await enterGame(page);
     await until(page, () => document.querySelector('.bv-sq[data-victory]').classList.contains('attained'), 'the completed game to be restored');
     for (const layer of LAYERS) assert.equal(await page.locator('[data-display=' + layer + ']').getAttribute('aria-pressed'), 'false', layer + ' still off after the restore');
